@@ -1,11 +1,12 @@
 import './tokens.css'
 
-export function TopBar({ title, mode }) {
+export function TopBar({ title, mode, sub }) {
   return (
     <header className="lm-top">
-      <img src="/images/character/galmae-main.png" alt="" width="32" height="32" style={{ width: 32, height: 32, objectFit: 'contain' }} />
+      <img src="/images/character/galmae-main.png" alt="" width="28" height="28" style={{ width: 28, height: 28, objectFit: 'contain' }} />
       <h1>{title}</h1>
       {mode && <span className="lm-mode">{mode}</span>}
+      {sub && <span className="lm-top__sub" aria-label="받은 도장">{sub}</span>}
     </header>
   )
 }
@@ -127,5 +128,45 @@ export function PassCard({ no = '2405 0601 0001', compact = false }) {
       </div>
       <small className="lm-pass__no">{no}</small>
     </div>
+  )
+}
+
+// 진행과 도장판을 합친 패스 카드. 보상이 열리면 카드 안에 보상 받기 버튼
+export function StampCard({ count, total, goal, open, sent, onReward, children }) {
+  return (
+    <section className="lm-scard" aria-label="묵호 도장 패스">
+      <div className="lm-scard__head">
+        <div><span>묵호 도장 패스</span><b>{count} / {total}</b></div>
+        <img src="/images/character/galmae-main.png" alt="" />
+      </div>
+      <div className="lm-scard__bar" aria-hidden="true"><i style={{ width: `${total ? (count / total) * 100 : 0}%` }} /><em style={{ left: `${(goal / total) * 100}%` }} /></div>
+      <div className="lm-board">{children}</div>
+      {open
+        ? <button type="button" className="lm-btn lm-btn--accent lm-scard__cta" onClick={onReward}>{sent ? '보상 코드 보기' : '보상 받기'}</button>
+        : <p className="lm-scard__note">도장 {goal}개부터 묵호갈매 스티커를 받아요</p>}
+    </section>
+  )
+}
+
+// 엄지가 닿는 아래쪽 다음 장소 카드
+export function NextCard({ img, name, time, from, color, href, onStamp }) {
+  return (
+    <section className="lm-next" style={{ '--c': color }} aria-label="다음 장소">
+      <img src={img} alt="" />
+      <div className="lm-next__txt"><span>다음 장소</span><h2>{name}</h2><p>{from}에서 {time}</p></div>
+      <div className="lm-next__act">
+        <a className="lm-btn lm-btn--primary" href={href} target="_blank" rel="noreferrer">길찾기</a>
+        <button type="button" className="lm-btn lm-btn--ghost" onClick={onStamp}>도장 받기</button>
+      </div>
+    </section>
+  )
+}
+
+export function NightCard({ time, title, desc, img, dark }) {
+  return (
+    <article className={`lm-ncard lm-ncard--${dark}`}>
+      <img src={img} alt="" />
+      <div><b>{time}</b><h3>{title}</h3><p>{desc}</p></div>
+    </article>
   )
 }
