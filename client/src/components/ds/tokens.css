@@ -130,3 +130,17 @@
 .lm-pin--next b { box-shadow: 0 0 0 6px var(--beak-400); }
 .lm-pin--station b { background: #0B1B33; border-color: #0B1B33; color: #fff; border-radius: 8px; font-size: 11px; }
 .lm-map figcaption { position: absolute; right: 6px; bottom: 4px; font-size: 10px; color: #333; background: rgba(255,255,255,.85); padding: 1px 6px; border-radius: 4px; }
+
+/* 패스 카드 */
+.lm-pass { position: relative; aspect-ratio: 1.586; border-radius: 16px; overflow: hidden; background: #0047B3; color: #fff; padding: 20px; box-shadow: 0 6px 24px rgba(6,42,102,.18); font-family: "Pretendard Variable", Pretendard, sans-serif; word-break: keep-all; }
+.lm-pass__head { display: flex; gap: 8px; font-size: 14px; font-weight: 800; }
+.lm-pass__head span + span { color: #FFC61A; }
+.lm-pass__title { display: block; margin-top: 8px; font-size: clamp(28px, 9vw, 44px); font-weight: 900; line-height: 1; letter-spacing: -0.02em; }
+.lm-pass__gull { position: absolute; right: 12px; bottom: 44px; width: 40%; max-width: 180px; object-fit: contain; }
+.lm-pass__foot { position: absolute; left: 0; right: 0; bottom: 0; height: 40px; display: flex; align-items: center; gap: 16px; padding: 0 20px; background: #D7261F; font-size: 12px; font-weight: 800; }
+.lm-pass__no { position: absolute; left: 20px; bottom: 52px; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; opacity: .9; }
+.lm-pass--compact { width: 120px; padding: 10px; border-radius: 10px; }
+.lm-pass--compact .lm-pass__head, .lm-pass--compact .lm-pass__no { display: none; }
+.lm-pass--compact .lm-pass__title { font-size: 14px; margin: 0; }
+.lm-pass--compact .lm-pass__foot { height: 16px; font-size: 0; }
+.lm-pass--compact .lm-pass__gull { bottom: 18px; right: 6px; width: 46%; }

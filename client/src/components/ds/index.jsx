@@ -111,3 +111,21 @@ export function SurveyQuestion({ no, q, value, onChange }) {
     </div>
   )
 }
+
+// 묵호 패스 카드. 바다 파랑 면에 등대 빨강 띠, 묵호갈매 원화
+export function PassCard({ no = '2405 0601 0001', compact = false }) {
+  return (
+    <div className={'lm-pass' + (compact ? ' lm-pass--compact' : '')} role="img" aria-label="동해사이 묵호 패스 카드">
+      <div className="lm-pass__head">
+        <span>동해사이</span>
+        <span>묵호 패스</span>
+      </div>
+      <b className="lm-pass__title">MUKHO PASS</b>
+      <img src="/images/character/galmae-main.png" alt="" className="lm-pass__gull" />
+      <div className="lm-pass__foot">
+        <span>STAY</span><span>EAT</span><span>PLAY</span><span>SEE</span>
+      </div>
+      <small className="lm-pass__no">{no}</small>
+    </div>
+  )
+}

@@ -10,7 +10,7 @@ import { formatPrice, calcNights } from '../lib/format'
 const PASSES = [
   { key: '1day', name: '1일권', price: 5000, desc: '하루 동안 제휴처 할인과 스탬프를 이용해요.' },
   { key: '2day', name: '2일권', price: 8000, desc: '저녁부터 다음 날 아침까지 이틀을 이어 가요.' },
-  { key: '3day', name: '3일권', price: 10000, desc: '사흘 동안 동해 다섯 권역을 둘러봐요.' }
+  { key: '3day', name: '3일권', price: 10000, desc: '사흘 동안 동해 권역을 고루 둘러봐요.' }
 ]
 
 // 결제 수단 8종. 로고 파일은 client/public/images/pay 의 각 svg. 부재 시 텍스트 폴백

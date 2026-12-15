@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { PassCard } from '../components/ds'
 import { Link, useSearchParams } from 'react-router-dom'
 import { BedDouble, Binoculars, Check, Download, Nfc, Utensils, Waves } from 'lucide-react'
 import Eyebrow from '../components/Eyebrow'
@@ -51,22 +52,12 @@ export default function PassPage() {
         내 패스
       </h1>
       <p className="mt-2 font-pretendard font-medium text-[15px] md:text-[16px] text-text-sec leading-relaxed">
-        가게에서 태그할 때마다 스탬프가 하나씩 쌓여요. 네 개를 모두 모으면 묵호갈매 굿즈를 받아요.
+        가게에서 태그할 때마다 스탬프가 쌓여요. 스탬프를 모두 모으면 묵호갈매 굿즈를 받아요.
       </p>
 
       <div className="mt-8 grid gap-6 md:gap-10 lg:grid-cols-[480px_1fr]">
         <div>
-          <img src="/images/pass/pass.png" alt="동해사이 묵호 패스"
-            className="w-full h-auto drop-shadow-xl" />
-          <a href="/images/pass/pass.png" download="donghaesai-mukho-pass.png"
-            className="mt-4 inline-flex items-center gap-2 min-h-11 px-4
-                       bg-white text-text-pri border border-border-def
-                       font-pretendard font-medium text-[14px]
-                       rounded-lg hover:border-primary transition-colors duration-150
-                       motion-reduce:transition-none">
-            <Download size={16} />
-            카드 이미지 저장
-          </a>
+          <PassCard />
           <button type="button" onClick={replayNfc}
             className="mt-4 ml-2 inline-flex items-center gap-2 min-h-11 px-4
                        bg-primary text-white
@@ -127,7 +118,7 @@ export default function PassPage() {
             </div>
 
             <p className="mt-5 font-pretendard font-medium text-[14px] text-text-sec leading-relaxed text-pretty">
-              네 카테고리를 모두 모으면 완주 스탬프가 열리고 묵호갈매 굿즈를 받아요.
+              STAY, EAT, PLAY, SEE를 모두 모으면 완주 스탬프가 열리고 묵호갈매 굿즈를 받아요.
             </p>
           </section>
 

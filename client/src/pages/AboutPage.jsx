@@ -89,7 +89,7 @@ export default function AboutPage() {
                 <Eyebrow tone="accent">심볼</Eyebrow>
                 <h2 className={`mt-3 ${H2} text-text-pri`}>선라이즈 링크</h2>
                 <p className="mt-4 max-w-[620px] font-pretendard font-normal text-[15px] md:text-[16px] text-text-sec leading-relaxed tracking-[-0.01em]">
-                  일출 반원과 물결, 그리고 양 끝의 점 두 개.
+                  일출 반원과 물결, 양 끝을 잇는 점.
                   떠오르는 아침과 이어지는 바다 위에 사람과 장소를 잇는 두 점을 얹었다.
                   흩어진 동해를 하나의 선으로 잇는 동해사이의 약속이에요.
                 </p>

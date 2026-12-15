@@ -157,7 +157,7 @@ export async function runDemo({ kit, navigate, cap, auth, count }) {
     const sections = [
       ['3가지 NFC 태그', '3가지 NFC 태그'],
       ['사용 흐름', '구매부터 태그까지 사용 흐름'],
-      ['스탬프 네 단계', 'STAY EAT PLAY SEE 스탬프 네 단계']
+      ['스탬프 단계', 'STAY EAT PLAY SEE 스탬프 단계']
     ]
     for (const [key, label] of sections) {
       const h = $$('h2').find((x) => x.textContent.includes(key))

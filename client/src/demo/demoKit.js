@@ -54,7 +54,7 @@ export function createKit({ cursor, layer, speed = 1, isStopped }) {
   const ripple = (x, y) => {
     const d = document.createElement('div')
     d.style.cssText = `position:absolute;left:${x - 22}px;top:${y - 22}px;width:44px;height:44px;border-radius:50%;
-      border:3px solid #4AB8CD;background:rgba(74,184,205,.18);pointer-events:none`
+      border:3px solid #0062F0;background:rgba(0,98,240,.18);pointer-events:none`
     layer.appendChild(d)
     const a = d.animate(
       [{ transform: 'scale(.35)', opacity: 1 }, { transform: 'scale(1.5)', opacity: 0 }],

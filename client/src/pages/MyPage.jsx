@@ -1,4 +1,5 @@
 import { Helmet } from 'react-helmet-async'
+import { PassCard } from '../components/ds'
 import { Link } from 'react-router-dom'
 import { Ticket, Bookmark, CalendarCheck } from 'lucide-react'
 import { useAuthStore } from '../store/useAuthStore'
@@ -46,12 +47,11 @@ export default function MyPage() {
         </div>
       </section>
 
-      {/* 내 패스 카드. pass.png를 실물 카드처럼 보여준다 */}
+      {/* 내 패스 카드. 묵호 패스 카드 컴포넌트 */}
       <section className="mt-8">
         <div className="relative overflow-hidden rounded-2xl bg-accent-soft
                         shadow-float p-6 flex items-center gap-5">
-          <img src="/images/pass/pass.png" alt="동해사이 패스 카드"
-            className="w-[96px] h-auto shrink-0" />
+          <div className="shrink-0"><PassCard compact /></div>
           <div className="min-w-0">
             <p className="font-pretendard font-semibold text-[13px] text-accent tracking-[0.04em]">
               동해사이 패스
