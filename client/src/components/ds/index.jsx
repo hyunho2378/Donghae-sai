@@ -54,8 +54,8 @@ export function ProgressRing({ value, total, label }) {
 export function StampSlot({ name, on, img, onClick, time }) {
   return (
     <button type="button" className={`lm-slot${on ? ' lm-slot--on' : ''}`} aria-pressed={on} aria-label={`${name} 도장${on ? ' 받음' : ''}`} onClick={onClick}>
-      {on ? <img src={img} alt="" /> : name}
-      {on && <small>{time || name}</small>}
+      {on ? <img src={img} alt="" /> : <span className="lm-slot__name">{name}</span>}
+      {on && <small><span>{name}</span>{time && <span>{time}</span>}</small>}
     </button>
   )
 }

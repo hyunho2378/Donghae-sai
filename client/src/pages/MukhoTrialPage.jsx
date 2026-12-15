@@ -5,17 +5,17 @@ import { Stamp, Map as MapIcon, Moon, Gift, ClipboardList } from 'lucide-react'
 import { TopBar, TabBar, Button, GullBubble, ProgressRing, StampSlot, PlaceCard, Sheet, RewardCard, SurveyQuestion } from '../components/ds'
 import { submitSurvey, flush, exportCsv, queueSize } from '../lib/surveySink'
 
-// 묵호권 도장 장소. 좌표는 지도 배치용 대략값
+// 묵호권 도장 장소. 좌표 출처 OpenStreetMap(2026. 12. 16. 조회), 스카이밸리와 숙소는 대략값
 const BASE = [
-  { id: 'alley', name: '논골담길', stamp: '골목 도장', img: '/images/places/nongol-damgil.jpg', pos: [37.5523, 129.1160],
+  { id: 'alley', name: '논골담길', stamp: '골목 도장', img: '/images/places/nongol-damgil.jpg', pos: [37.5537, 129.1163],
     find: '묵호항 건너편 골목 입구 안내판', say: '벽화 골목 끝까지 오르면 바다가 한눈에 들어와요. 오르막 끝에 등대가 있어요.' },
-  { id: 'light', name: '묵호등대', stamp: '등대 도장', img: '/images/places/mukho-lighthouse.jpg', pos: [37.5532, 129.1175],
+  { id: 'light', name: '묵호등대', stamp: '등대 도장', img: '/images/places/mukho-lighthouse.jpg', pos: [37.5545, 129.1186],
     find: '등대 앞 마당 해양문화공간 입구', say: '제 모자랑 같은 빨간 등대예요. 등대 앞에서 같이 사진 찍어요.' },
-  { id: 'sky', name: '도째비골 스카이밸리', stamp: '하늘길 도장', img: '/images/places/dokkaebi-skyvalley.jpg', pos: [37.5492, 129.1185],
+  { id: 'sky', name: '도째비골 스카이밸리', stamp: '하늘길 도장', img: '/images/places/dokkaebi-skyvalley.jpg', pos: [37.5572, 129.1196],
     find: '스카이밸리 매표소 앞', say: '스카이워크 끝에 서면 발아래가 바다예요. 월요일은 쉬어요.' },
-  { id: 'port', name: '묵호항', stamp: '저녁 도장', img: '/images/places/mukho-port.jpg', pos: [37.5505, 129.1140],
+  { id: 'port', name: '묵호항', stamp: '저녁 도장', img: '/images/places/mukho-port.jpg', pos: [37.5508, 129.1170],
     find: '묵호항 활어 판매장 입구', say: '저녁은 묵호항에서 먹고 등대 야경을 보러 올라가요.' },
-  { id: 'stay', name: '제휴 숙소', stamp: '하룻밤 도장', img: '/images/character/galmae-v4.png', pos: [37.5480, 129.1110],
+  { id: 'stay', name: '제휴 숙소', stamp: '하룻밤 도장', img: '/images/character/galmae-v4.png', pos: [37.5478, 129.1098],
     find: '숙소 안내 데스크', say: '내일 아침 8시에 어달 해변 산책길을 알려 드릴게요. 푹 쉬어요.' }
 ]
 const FEST = { id: 'fest', name: '무릉제 행사장', stamp: '무릉제 도장', img: '/images/character/galmae-v3.png', pos: [37.5160, 129.1030],
@@ -23,7 +23,7 @@ const FEST = { id: 'fest', name: '무릉제 행사장', stamp: '무릉제 도장
 
 const GOAL = 3
 const KEY = 'locamoa-mukho-trial-v2'
-const STATION = [37.5466, 129.1062]
+const STATION = [37.5461, 129.1075]
 const QUESTIONS = [
   { id: 'q1', text: '묵호갈매가 묵호와 어울린다고 느끼시나요', type: 'scale' },
   { id: 'q2', text: '다음 장소 안내를 보고 실제로 다음 장소에 가셨나요', type: 'choice', options: ['예', '아니요'] },
@@ -51,36 +51,44 @@ const walk = (k) => `걸어서 약 ${Math.max(1, Math.round((k * 1.3) / 4.2 * 60
 function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { got: {}, answers: {}, sent: false } } catch { return { got: {}, answers: {}, sent: false } } }
 const hhmm = (t) => new Date(t).toTimeString().slice(0, 5)
 
+const Z = 16
+const tx = (lon) => ((lon + 180) / 360) * 2 ** Z
+const ty = (lat) => { const r = (lat * Math.PI) / 180; return ((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2) * 2 ** Z }
+
 function MukhoMap({ places, got, nextId }) {
   const pts = [...places.map((p) => p.pos), STATION]
   const lat = pts.map((p) => p[0]), lon = pts.map((p) => p[1])
-  const pad = 0.0012
-  const [minA, maxA, minO, maxO] = [Math.min(...lat) - pad, Math.max(...lat) + pad, Math.min(...lon) - pad, Math.max(...lon) + pad * 2.5]
-  const W = 360, H = 300
-  const xy = ([a, o]) => [((o - minO) / (maxO - minO)) * W, ((maxA - a) / (maxA - minA)) * H]
-  const coast = `M ${W * 0.7} 0 C ${W * 0.62} ${H * 0.3}, ${W * 0.8} ${H * 0.45}, ${W * 0.74} ${H * 0.7} S ${W * 0.82} ${H}, ${W * 0.8} ${H} L ${W} ${H} L ${W} 0 Z`
-  const order = places.map((p) => xy(p.pos))
+  const pad = 0.0015
+  const x0 = tx(Math.min(...lon) - pad), x1 = tx(Math.max(...lon) + pad)
+  const y0 = ty(Math.max(...lat) + pad), y1 = ty(Math.min(...lat) - pad)
+  const T = 256, W = (x1 - x0) * T, H = (y1 - y0) * T
+  const tiles = []
+  for (let x = Math.floor(x0); x <= Math.floor(x1); x++) for (let y = Math.floor(y0); y <= Math.floor(y1); y++) tiles.push([x, y])
+  const pc = ([a, o]) => [((tx(o) - x0) * T / W) * 100, ((ty(a) - y0) * T / H) * 100]
+  const line = places.map((p) => pc(p.pos))
+  const [sx, sy] = pc(STATION)
   return (
-    <div className="lm-map">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="묵호 도장 장소 지도">
-        <rect width={W} height={H} fill="#F1F6FF" />
-        <path d={coast} fill="#0062F0" opacity=".9" />
-        <text x={W - 16} y={24} textAnchor="end" fontSize="13" fontWeight="800" fill="#fff">동해</text>
-        <polyline points={order.map((p) => p.join(',')).join(' ')} fill="none" stroke="#0047B3" strokeWidth="3" strokeDasharray="6 6" />
-        {(() => { const [x, y] = xy(STATION); return <g><rect x={x - 8} y={y - 8} width="16" height="16" rx="4" fill="#0B1B33" /><text x={x + 12} y={y + 4} fontSize="12" fontWeight="700" fill="#0B1B33">묵호역</text></g> })()}
-        {places.map((p, i) => {
-          const [x, y] = xy(p.pos), on = !!got[p.id], nx = p.id === nextId
-          return (
-            <g key={p.id}>
-              {nx && <circle cx={x} cy={y} r="20" fill="#FFC61A" opacity=".5" />}
-              <circle cx={x} cy={y} r="13" fill={on ? '#D7261F' : '#fff'} stroke={on ? '#D7261F' : '#0047B3'} strokeWidth="3" />
-              <text x={x} y={y + 4} textAnchor="middle" fontSize="12" fontWeight="800" fill={on ? '#fff' : '#0047B3'}>{i + 1}</text>
-              <text x={x - 18} y={y + 4} textAnchor="end" fontSize="12" fontWeight="700" fill="#0B1B33">{p.name.replace(' 스카이밸리', '')}</text>
-            </g>
-          )
-        })}
+    <figure className="lm-map" style={{ aspectRatio: `${W} / ${H}` }}>
+      <div className="lm-map__tiles" aria-hidden="true">
+        {tiles.map(([x, y]) => (
+          <img key={x + '-' + y} alt="" loading="lazy" src={`https://tile.openstreetmap.org/${Z}/${x}/${y}.png`}
+            style={{ left: `${((x - x0) * T / W) * 100}%`, top: `${((y - y0) * T / H) * 100}%`, width: `${(T / W) * 100}%`, height: `${(T / H) * 100}%` }} />
+        ))}
+      </div>
+      <svg className="lm-map__route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points={line.map((p) => p.join(',')).join(' ')} fill="none" stroke="#0047B3" strokeWidth="3" vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
       </svg>
-    </div>
+      <span className="lm-pin lm-pin--station" style={{ left: `${sx}%`, top: `${sy}%` }}><b>역</b><em>묵호역</em></span>
+      {places.map((p, i) => {
+        const [x, y] = pc(p.pos), on = !!got[p.id], nx = p.id === nextId
+        return (
+          <span key={p.id} className={`lm-pin${on ? ' lm-pin--on' : ''}${nx ? ' lm-pin--next' : ''}`} style={{ left: `${x}%`, top: `${y}%` }}>
+            <b>{i + 1}</b><em>{p.name.replace(' 스카이밸리', '')}</em>
+          </span>
+        )
+      })}
+      <figcaption>지도 © OpenStreetMap 기여자</figcaption>
+    </figure>
   )
 }
 
