@@ -143,7 +143,7 @@ export default function SovereignChat() {
         </div>
       )}
 
-      {/* 무코 fab. 그림자로 떠 있고 hover 에 한 번 더 올라온다. 누르면 0.96 로 눌린다 */}
+      {/* 묵호갈매 fab. 그림자로 떠 있고 hover 에 한 번 더 올라온다. 누르면 0.96 로 눌린다 */}
       <button
         onClick={() => setOpen((v) => !v)}
         aria-label={open ? '동해사이 도우미 닫기' : '동해사이 도우미 열기'}
@@ -157,7 +157,7 @@ export default function SovereignChat() {
                     ${open ? 'bg-primary text-white hover:bg-primary-hover' : 'bg-accent-soft'}`}>
         {open ? <X size={24} /> : (
           !mukoErr ? (
-            <img src="/images/character/muko-main.png" alt="무코 도우미"
+            <img src="/images/character/galmae-main.png" alt="묵호갈매 도우미"
                  onError={() => setMukoErr(true)}
                  className="w-full h-full object-contain p-1" />
           ) : <MessageCircle size={24} className="text-accent" />

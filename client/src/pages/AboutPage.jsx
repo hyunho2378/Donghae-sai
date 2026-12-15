@@ -7,24 +7,24 @@ import { BRAND_HEX } from '../lib/designTokens'
 const SECTION = 'container-page'
 const H2 = 'type-section-title'
 
-// 브랜드 색. 동해 블루와 무코 레드
+// 브랜드 색. 동해 블루와 등대 레드
 const COLORS = [
   { name: '동해 블루', hex: BRAND_HEX.primary, klass: 'bg-primary', note: '주색. 바다와 새벽의 파랑' },
-  { name: '무코 레드', hex: BRAND_HEX.accent, klass: 'bg-accent', note: '강조색. 캐릭터 무코의 색' }
+  { name: '등대 레드', hex: BRAND_HEX.accent, klass: 'bg-accent', note: '강조색. 묵호등대 모자의 색' }
 ]
 
-// 무코 정면 캐릭터. 애셋이 없으면 브랜드 색 블록으로 채운다
+// 묵호갈매 정면 캐릭터. 애셋이 없으면 브랜드 색 블록으로 채운다
 function MukoFigure() {
   const [err, setErr] = useState(false)
   return (
     <div className="relative aspect-square w-full max-w-[440px] mx-auto rounded-2xl overflow-hidden
                     bg-accent-soft flex items-center justify-center">
       {!err ? (
-        <img src="/images/character/muko-main.png" alt="동해사이 캐릭터 무코"
+        <img src="/images/character/galmae-main.png" alt="동해사이 안내 캐릭터 묵호갈매"
              onError={() => setErr(true)}
              className="w-full h-full object-contain p-4" />
       ) : (
-        <span className="font-pretendard font-bold text-[28px] text-accent tracking-[-0.02em]">무코</span>
+        <span className="font-pretendard font-bold text-[28px] text-accent tracking-[-0.02em]">묵호갈매</span>
       )}
     </div>
   )
@@ -35,7 +35,7 @@ export default function AboutPage() {
     <div className="page-enter">
       <Helmet>
         <title>브랜드 소개 | 동해사이</title>
-        <meta name="description" content="동해사이는 흩어진 장소와 시간과 사람을 잇는다. 캐릭터 무코와 선라이즈 링크 심볼로 머무는 여행을 만든다." />
+        <meta name="description" content="동해사이는 흩어진 장소와 시간과 사람을 잇는다. 캐릭터 묵호갈매와 선라이즈 링크 심볼로 머무는 여행을 만든다." />
         <meta property="og:title" content="브랜드 소개 | 동해사이" />
         <meta name="theme-color" content={BRAND_HEX.primary} />
       </Helmet>
@@ -99,7 +99,7 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* 캐릭터 무코 */}
+      {/* 캐릭터 묵호갈매 */}
       <section className={`${SECTION} section-page`}>
         <RevealOnScroll>
           <div className="grid gap-10 lg:grid-cols-2 lg:gap-16 items-center">
@@ -107,15 +107,15 @@ export default function AboutPage() {
             <div>
               <Eyebrow tone="accent">캐릭터</Eyebrow>
               <h2 className={`mt-3 ${H2} text-text-pri`}>
-                동해의 안내자, <span className="text-accent">무코</span>
+                묵호의 안내자, <span className="text-accent">묵호갈매</span>
               </h2>
               <p className="mt-4 max-w-[620px] font-pretendard font-normal text-[15px] md:text-[16px] text-text-sec leading-relaxed tracking-[-0.01em]">
-                무코는 동해 바다에서 온 문어예요. 여덟 개의 팔로 흩어진 장소를 잇고,
-                저녁부터 다음 날 아침까지 동해의 밤을 안내해요.
-                무코의 색은 브랜드 강조색인 무코 레드예요.
+                묵호갈매는 묵호등대 모자를 쓴 갈매기예요.
+                논골담길에서 등대와 도째비골, 묵호항까지 날아다니며 다음 장소를 알려 주고,
+                해 질 무렵에는 오늘 밤 묵을 곳과 내일 아침 산책길을 먼저 권해요.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
-                {['동해 문어', '밤의 안내자', '무코 레드'].map((tag) => (
+                {['묵호등대 갈매기', '다음 장소 안내', '등대 레드'].map((tag) => (
                   <span key={tag} className="inline-flex items-center h-8 px-3 rounded-full
                                              bg-accent-soft text-accent
                                              font-pretendard font-medium text-[13px]">

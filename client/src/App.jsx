@@ -22,6 +22,7 @@ import AdminPage from './pages/AdminPage'
 import CheckoutPage from './pages/CheckoutPage'
 import CheckoutCompletePage from './pages/CheckoutCompletePage'
 import BookmarksPage from './pages/BookmarksPage'
+import MukhoTrialPage from './pages/MukhoTrialPage'
 import DemoDirector from './demo/DemoDirector'
 
 function RequireAuth({ children }) {
@@ -66,6 +67,7 @@ export default function App() {
             <Route path="/story/:slug" element={<StoryDetailPage />} />
             <Route path="/membership" element={<MembershipPage />} />
             <Route path="/pass" element={<PassPage />} />
+            <Route path="/mukho" element={<MukhoTrialPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/checkout" element={<RequireAuth><CheckoutPage /></RequireAuth>} />
             <Route path="/checkout/complete" element={<RequireAuth><CheckoutCompletePage /></RequireAuth>} />

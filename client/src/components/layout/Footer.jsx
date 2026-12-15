@@ -49,7 +49,7 @@ export default function Footer() {
 
         <p className="mt-4 pt-4 border-t border-white/10
                       font-pretendard font-normal text-[12px] text-white/55">
-          © 2026 동해사이. 공공 협력 사업
+          © 2026 동해사이. 공공 협력 사업. 캐릭터 묵호갈매 제작 로캐모아
         </p>
       </div>
     </footer>

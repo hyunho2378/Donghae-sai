@@ -222,7 +222,7 @@ export default function NfcStampDemo({ onClose, initialStage = 'tap', hold = fal
                            ${stage === 'next' ? 'h-[190px]' : 'h-[330px]'}`}>
             <img src="/images/logo/logo-wordmark.svg" alt="동해사이"
               className="w-[138px] h-auto md:w-[170px]" />
-            <img src="/images/character/muko-main.png" alt="동해사이 캐릭터 무코"
+            <img src="/images/character/galmae-main.png" alt="동해사이 안내 캐릭터 묵호갈매"
               className={`mt-2 object-contain object-top md:mt-5 ${stage === 'next' ? 'w-[145px] md:w-[300px]' : 'w-[260px] md:w-[390px]'}`} />
           </div>
 

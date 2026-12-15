@@ -42,7 +42,7 @@ const FAQ = [
     q: '패스가 없어도 태그할 수 있나요?',
     a: '태그하면 코스 소개와 구매 안내가 떠요. 혜택은 잠기지만 방문 기록은 익명으로 남아요.'
   },
-  { q: '스탬프를 다 모으면 어떻게 되나요?', a: '네 개를 모두 채우면 무코 굿즈를 비롯한 완주 보상을 받아요.' },
+  { q: '스탬프를 다 모으면 어떻게 되나요?', a: '네 개를 모두 채우면 묵호갈매 굿즈를 비롯한 완주 보상을 받아요.' },
   { q: '환불 규정은 어떻게 되나요?', a: '시작 48시간 전까지 취소하면 전액 환불해요. 48시간 이내에는 환불하지 않아요.' }
 ]
 
@@ -89,7 +89,7 @@ export default function MembershipPage() {
         <meta name="theme-color" content={BRAND_HEX.primary} />
       </Helmet>
 
-      {/* 히어로. 무코가 옆에 서서 패스를 안내한다 */}
+      {/* 히어로. 묵호갈매가 옆에 서서 패스를 안내한다 */}
       <section className="bg-accent-soft">
         <div className={`${SECTION} py-6 md:py-7 lg:py-8`}>
           <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-center">
@@ -104,7 +104,7 @@ export default function MembershipPage() {
               </p>
             </div>
             {!mukoErr && (
-              <img src="/images/character/muko-main.png" alt="동해사이 캐릭터 무코"
+              <img src="/images/character/galmae-main.png" alt="동해사이 안내 캐릭터 묵호갈매"
                 onError={() => setMukoErr(true)}
                 className="hidden md:block w-[130px] lg:w-[160px] h-auto justify-self-end" />
             )}

@@ -51,7 +51,7 @@ export default function PassPage() {
         내 패스
       </h1>
       <p className="mt-2 font-pretendard font-medium text-[15px] md:text-[16px] text-text-sec leading-relaxed">
-        가게에서 태그할 때마다 스탬프가 하나씩 쌓여요. 네 개를 모두 모으면 무코 굿즈를 받아요.
+        가게에서 태그할 때마다 스탬프가 하나씩 쌓여요. 네 개를 모두 모으면 묵호갈매 굿즈를 받아요.
       </p>
 
       <div className="mt-8 grid gap-6 md:gap-10 lg:grid-cols-[480px_1fr]">
@@ -127,7 +127,7 @@ export default function PassPage() {
             </div>
 
             <p className="mt-5 font-pretendard font-medium text-[14px] text-text-sec leading-relaxed text-pretty">
-              네 카테고리를 모두 모으면 완주 스탬프가 열리고 무코 굿즈를 받아요.
+              네 카테고리를 모두 모으면 완주 스탬프가 열리고 묵호갈매 굿즈를 받아요.
             </p>
           </section>
 
