@@ -1,0 +1,113 @@
+import './tokens.css'
+
+export function TopBar({ title, mode }) {
+  return (
+    <header className="lm-top">
+      <img src="/images/character/galmae-main.png" alt="" width="32" height="32" style={{ width: 32, height: 32, objectFit: 'contain' }} />
+      <h1>{title}</h1>
+      {mode && <span className="lm-mode">{mode}</span>}
+    </header>
+  )
+}
+
+export function TabBar({ items, current, onChange }) {
+  return (
+    <nav className="lm-tabs" aria-label="묵호 도장 여행 메뉴">
+      {items.map(({ id, label, Icon, dot }) => (
+        <button key={id} type="button" className="lm-tab" aria-current={current === id ? 'page' : undefined} onClick={() => onChange(id)}>
+          <Icon size={22} strokeWidth={2.4} aria-hidden="true" />
+          {label}
+          {dot && <span className="lm-dot" aria-label="새 소식" />}
+        </button>
+      ))}
+    </nav>
+  )
+}
+
+export function Button({ variant = 'primary', children, ...rest }) {
+  return <button type="button" className={`lm-btn lm-btn--${variant}`} {...rest}>{children}</button>
+}
+
+export function GullBubble({ children, img = '/images/character/galmae-main.png', night = false }) {
+  return (
+    <div className={`lm-gull${night ? ' lm-gull--night' : ''}`} role="status">
+      <img src={img} alt="묵호갈매" />
+      <p>{children}</p>
+    </div>
+  )
+}
+
+export function ProgressRing({ value, total, label }) {
+  const r = 26, c = 2 * Math.PI * r, p = total ? value / total : 0
+  return (
+    <div className="lm-progress">
+      <svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true">
+        <circle cx="32" cy="32" r={r} fill="none" stroke="rgba(255,255,255,.25)" strokeWidth="8" />
+        <circle cx="32" cy="32" r={r} fill="none" stroke="#FFC61A" strokeWidth="8" strokeLinecap="round"
+          strokeDasharray={c} strokeDashoffset={c * (1 - p)} transform="rotate(-90 32 32)" style={{ transition: 'stroke-dashoffset 320ms' }} />
+      </svg>
+      <div><b>{value} / {total}</b><span>{label}</span></div>
+    </div>
+  )
+}
+
+export function StampSlot({ name, on, img, onClick, time }) {
+  return (
+    <button type="button" className={`lm-slot${on ? ' lm-slot--on' : ''}`} aria-pressed={on} aria-label={`${name} 도장${on ? ' 받음' : ''}`} onClick={onClick}>
+      {on ? <img src={img} alt="" /> : name}
+      {on && <small>{time || name}</small>}
+    </button>
+  )
+}
+
+export function PlaceCard({ img, title, desc, on, badge, onClick }) {
+  return (
+    <button type="button" className={`lm-place${on ? ' lm-place--on' : ''}`} onClick={onClick} aria-pressed={on}>
+      <img src={img} alt="" />
+      <span style={{ minWidth: 0 }}><h3>{title}</h3><p>{desc}</p></span>
+      <span className={`lm-badge${on ? ' lm-badge--on' : ''}`}>{badge}</span>
+    </button>
+  )
+}
+
+export function Sheet({ open, onClose, children, label }) {
+  if (!open) return null
+  return (
+    <div className="lm-scrim" onClick={onClose}>
+      <div className="lm-sheet" role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>{children}</div>
+    </div>
+  )
+}
+
+export function RewardCard({ img, title, code, rows, locked }) {
+  return (
+    <article className={`lm-reward${locked ? ' lm-reward--locked' : ''}`}>
+      <img src={img} alt={title} />
+      <div className="lm-reward__body">
+        <h2 className="lm-h2">{title}</h2>
+        {code && <div className="lm-reward__code" aria-label="수령 코드">{code}</div>}
+        <dl style={{ margin: 0, display: 'grid', gap: 8 }}>
+          {rows.map(([k, v]) => <div className="lm-row" key={k}><dt>{k}</dt><dd>{v}</dd></div>)}
+        </dl>
+      </div>
+    </article>
+  )
+}
+
+export function SurveyQuestion({ no, q, value, onChange }) {
+  const scale = q.type === 'scale'
+  const opts = scale ? ['1', '2', '3', '4', '5'] : q.options
+  return (
+    <div className="lm-q">
+      <fieldset>
+        <legend>{no}. {q.text}</legend>
+        {scale && <div className="lm-scale-ends"><span>전혀 아님</span><span>매우 그렇다</span></div>}
+        <div className={`lm-opts ${scale ? 'lm-opts--scale' : 'lm-opts--choice'}`}>
+          {opts.map((o) => (
+            <button key={o} type="button" className="lm-opt" aria-pressed={value === o} onClick={() => onChange(o)}>{o}</button>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+  )
+}

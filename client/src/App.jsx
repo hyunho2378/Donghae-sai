@@ -54,6 +54,7 @@ export default function App() {
         <ScrollToTop />
         <DemoDirector />
         <Routes>
+          <Route path="/mukho" element={<MukhoTrialPage />} />
           <Route element={<Layout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />
@@ -67,7 +68,6 @@ export default function App() {
             <Route path="/story/:slug" element={<StoryDetailPage />} />
             <Route path="/membership" element={<MembershipPage />} />
             <Route path="/pass" element={<PassPage />} />
-            <Route path="/mukho" element={<MukhoTrialPage />} />
             <Route path="/privacy" element={<PrivacyPage />} />
             <Route path="/checkout" element={<RequireAuth><CheckoutPage /></RequireAuth>} />
             <Route path="/checkout/complete" element={<RequireAuth><CheckoutCompletePage /></RequireAuth>} />

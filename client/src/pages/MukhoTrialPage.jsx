@@ -1,213 +1,207 @@
-import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
-import { Check, Gift, Nfc } from 'lucide-react'
+import { Stamp, Map as MapIcon, Moon, Gift, ClipboardList } from 'lucide-react'
+import { TopBar, TabBar, Button, GullBubble, ProgressRing, StampSlot, PlaceCard, Sheet, RewardCard, SurveyQuestion } from '../components/ds'
+import { submitSurvey, flush, exportCsv, queueSize } from '../lib/surveySink'
 
-// 로캐모아 묵호 시범판. 묵호갈매가 묵호권 다섯 곳 도장과 완주 보상, 현장 설문을 안내한다
-const PLACES = [
-  { id: 'alley', name: '논골담길', stamp: '골목 도장', img: '/images/places/nongol-damgil.jpg',
-    say: '갈림길에서는 등대 쪽 오르막이에요. 벽화 끝에서 바다가 보여요.' },
-  { id: 'light', name: '묵호등대', stamp: '등대 도장', img: '/images/places/mukho-lighthouse.jpg',
-    say: '제 모자랑 똑같죠? 등대 앞에서 같이 사진 찍어요.' },
-  { id: 'sky', name: '도째비골 스카이밸리', stamp: '하늘길 도장', img: '/images/places/dokkaebi-skyvalley.jpg',
-    say: '스카이워크 끝에 서면 발아래가 바다예요. 월요일은 쉬어요.' },
-  { id: 'port', name: '묵호항', stamp: '저녁 도장', img: '/images/places/mukho-port.jpg',
-    say: '오늘 밤은 묵호항에서 먹고 등대 야경을 봐요.' },
-  { id: 'stay', name: '제휴 숙소', stamp: '하룻밤 도장', img: null,
-    say: '내일 아침 8시에는 어달 해변 산책길을 알려 드릴게요. 잘 자요.' }
+// 묵호권 도장 장소. 좌표는 지도 배치용 대략값
+const BASE = [
+  { id: 'alley', name: '논골담길', stamp: '골목 도장', img: '/images/places/nongol-damgil.jpg', pos: [37.5523, 129.1160],
+    find: '묵호항 건너편 골목 입구 안내판', say: '벽화 골목 끝까지 오르면 바다가 한눈에 들어와요. 오르막 끝에 등대가 있어요.' },
+  { id: 'light', name: '묵호등대', stamp: '등대 도장', img: '/images/places/mukho-lighthouse.jpg', pos: [37.5532, 129.1175],
+    find: '등대 앞 마당 해양문화공간 입구', say: '제 모자랑 같은 빨간 등대예요. 등대 앞에서 같이 사진 찍어요.' },
+  { id: 'sky', name: '도째비골 스카이밸리', stamp: '하늘길 도장', img: '/images/places/dokkaebi-skyvalley.jpg', pos: [37.5492, 129.1185],
+    find: '스카이밸리 매표소 앞', say: '스카이워크 끝에 서면 발아래가 바다예요. 월요일은 쉬어요.' },
+  { id: 'port', name: '묵호항', stamp: '저녁 도장', img: '/images/places/mukho-port.jpg', pos: [37.5505, 129.1140],
+    find: '묵호항 활어 판매장 입구', say: '저녁은 묵호항에서 먹고 등대 야경을 보러 올라가요.' },
+  { id: 'stay', name: '제휴 숙소', stamp: '하룻밤 도장', img: '/images/character/galmae-v4.png', pos: [37.5480, 129.1110],
+    find: '숙소 안내 데스크', say: '내일 아침 8시에 어달 해변 산책길을 알려 드릴게요. 푹 쉬어요.' }
 ]
+const FEST = { id: 'fest', name: '무릉제 행사장', stamp: '무릉제 도장', img: '/images/character/galmae-v3.png', pos: [37.5160, 129.1030],
+  find: '동해웰빙레포츠타운 안내 부스', say: '무릉제 행렬을 보고 오셨어요? 행사장 도장도 꼭 받아 가요.' }
 
 const GOAL = 3
-const KEY = 'locamoa-mukho-trial'
-
+const KEY = 'locamoa-mukho-trial-v2'
+const STATION = [37.5466, 129.1062]
 const QUESTIONS = [
   { id: 'q1', text: '묵호갈매가 묵호와 어울린다고 느끼시나요', type: 'scale' },
   { id: 'q2', text: '다음 장소 안내를 보고 실제로 다음 장소에 가셨나요', type: 'choice', options: ['예', '아니요'] },
   { id: 'q3', text: '오늘 동해에서 하룻밤 묵을 계획이 있으신가요', type: 'choice', options: ['예', '아니요', '고민 중'] },
   { id: 'q4', text: '저녁과 아침 코스 안내가 숙박 결정에 도움이 되었나요', type: 'scale' },
-  { id: 'q5', text: '완주 보상으로 받고 싶은 굿즈를 골라 주세요', type: 'choice',
-    options: ['아크릴 키링', '엽서', '스티커', '아크릴 스탠드', '냉장고 자석', '인형 키링'] },
+  { id: 'q5', text: '완주 보상으로 받고 싶은 굿즈를 골라 주세요', type: 'choice', options: ['아크릴 키링', '엽서', '스티커', '아크릴 스탠드', '냉장고 자석', '인형 키링'] },
   { id: 'q6', text: '묵호를 다시 찾을 의향이 있으신가요', type: 'scale' }
 ]
+const NIGHT = [
+  ['15:00', '묵호역 도착', '역에서 묵호항까지 걸어서 약 15분이에요.'],
+  ['15:30', '논골담길', '골목을 따라 오르며 골목 도장을 받아요.'],
+  ['16:30', '묵호등대', '등대 마당에서 바다를 내려다봐요.'],
+  ['17:00', '도째비골 스카이밸리', '해 지기 전 하늘길을 걸어요. 월요일은 쉬어요.'],
+  ['18:30', '묵호항 저녁', '항구 식당에서 저녁을 먹어요.'],
+  ['20:00', '등대 야경', '불 켜진 등대를 보고 숙소로 가요.'],
+  ['08:00', '어달 해변 산책', '다음 날 아침 해변을 걷고 하룻밤 도장을 받아요.']
+]
 
-function load() {
-  try { return JSON.parse(window.localStorage.getItem(KEY)) || { got: [], answers: {}, sent: false } }
-  catch { return { got: [], answers: {}, sent: false } }
+function km([a, b], [c, d]) {
+  const R = 6371, r = Math.PI / 180
+  const x = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2
+  return 2 * R * Math.asin(Math.sqrt(x))
 }
+const walk = (k) => `걸어서 약 ${Math.max(1, Math.round((k * 1.3) / 4.2 * 60))}분`
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { got: {}, answers: {}, sent: false } } catch { return { got: {}, answers: {}, sent: false } } }
+const hhmm = (t) => new Date(t).toTimeString().slice(0, 5)
 
-function Bubble({ children, img = '/images/character/galmae-main.png' }) {
+function MukhoMap({ places, got, nextId }) {
+  const pts = [...places.map((p) => p.pos), STATION]
+  const lat = pts.map((p) => p[0]), lon = pts.map((p) => p[1])
+  const pad = 0.0012
+  const [minA, maxA, minO, maxO] = [Math.min(...lat) - pad, Math.max(...lat) + pad, Math.min(...lon) - pad, Math.max(...lon) + pad * 2.5]
+  const W = 360, H = 300
+  const xy = ([a, o]) => [((o - minO) / (maxO - minO)) * W, ((maxA - a) / (maxA - minA)) * H]
+  const coast = `M ${W * 0.7} 0 C ${W * 0.62} ${H * 0.3}, ${W * 0.8} ${H * 0.45}, ${W * 0.74} ${H * 0.7} S ${W * 0.82} ${H}, ${W * 0.8} ${H} L ${W} ${H} L ${W} 0 Z`
+  const order = places.map((p) => xy(p.pos))
   return (
-    <div className="flex items-end gap-3">
-      <img src={img} alt="묵호갈매" className="w-[76px] h-[76px] shrink-0 object-contain" />
-      <p className="flex-1 rounded-2xl rounded-bl-md bg-primary-soft px-4 py-3
-                    font-pretendard font-medium text-[15px] leading-relaxed text-text-pri break-keep">
-        {children}
-      </p>
+    <div className="lm-map">
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="묵호 도장 장소 지도">
+        <rect width={W} height={H} fill="#F1F6FF" />
+        <path d={coast} fill="#0062F0" opacity=".9" />
+        <text x={W - 16} y={24} textAnchor="end" fontSize="13" fontWeight="800" fill="#fff">동해</text>
+        <polyline points={order.map((p) => p.join(',')).join(' ')} fill="none" stroke="#0047B3" strokeWidth="3" strokeDasharray="6 6" />
+        {(() => { const [x, y] = xy(STATION); return <g><rect x={x - 8} y={y - 8} width="16" height="16" rx="4" fill="#0B1B33" /><text x={x + 12} y={y + 4} fontSize="12" fontWeight="700" fill="#0B1B33">묵호역</text></g> })()}
+        {places.map((p, i) => {
+          const [x, y] = xy(p.pos), on = !!got[p.id], nx = p.id === nextId
+          return (
+            <g key={p.id}>
+              {nx && <circle cx={x} cy={y} r="20" fill="#FFC61A" opacity=".5" />}
+              <circle cx={x} cy={y} r="13" fill={on ? '#D7261F' : '#fff'} stroke={on ? '#D7261F' : '#0047B3'} strokeWidth="3" />
+              <text x={x} y={y + 4} textAnchor="middle" fontSize="12" fontWeight="800" fill={on ? '#fff' : '#0047B3'}>{i + 1}</text>
+              <text x={x - 18} y={y + 4} textAnchor="end" fontSize="12" fontWeight="700" fill="#0B1B33">{p.name.replace(' 스카이밸리', '')}</text>
+            </g>
+          )
+        })}
+      </svg>
     </div>
-  )
-}
-
-function Tabs({ step, setStep, unlocked }) {
-  const items = [['stamp', '도장'], ['reward', '완주 보상'], ['survey', '설문']]
-  return (
-    <nav className="mt-6 grid grid-cols-3 rounded-xl bg-bg-mute p-1" aria-label="시범 화면">
-      {items.map(([id, label]) => (
-        <button key={id} type="button" onClick={() => setStep(id)}
-          className={`min-h-11 rounded-lg font-pretendard font-bold text-[14px]
-                      ${step === id ? 'bg-white text-text-pri shadow-card' : 'text-text-sec'}`}>
-          {label}{id === 'reward' && unlocked ? ' 열림' : ''}
-        </button>
-      ))}
-    </nav>
-  )
-}
-
-function StampStep({ got, toggle, last }) {
-  const lastPlace = PLACES.find((p) => p.id === last)
-  const next = PLACES.find((p) => !got.includes(p.id))
-  return (
-    <section className="mt-6">
-      <Bubble>
-        {lastPlace ? `${lastPlace.stamp} 받았어요! ` : ''}
-        {next ? `다음은 ${next.name}. ${next.say}` : '다섯 곳을 모두 모았어요. 완주 보상을 받아 가세요.'}
-      </Bubble>
-      <p className="mt-6 font-pretendard font-bold text-[15px] text-text-pri tabular-nums">
-        모은 도장 <span className="text-accent">{got.length}</span> / {PLACES.length}
-      </p>
-      <ul className="mt-3 grid gap-3">
-        {PLACES.map((p) => {
-          const on = got.includes(p.id)
-          return (
-            <li key={p.id}>
-              <button type="button" onClick={() => toggle(p.id)} aria-pressed={on}
-                className={`w-full flex items-center gap-3 rounded-2xl border-2 p-2 text-left
-                            ${on ? 'border-primary bg-primary-soft' : 'border-border-def bg-white'}`}>
-                {p.img
-                  ? <img src={p.img} alt={p.name} className="w-[72px] h-[72px] rounded-xl object-cover shrink-0" />
-                  : <img src="/images/character/galmae-v4.png" alt="" className="w-[72px] h-[72px] rounded-xl bg-bg-mute object-contain shrink-0" />}
-                <span className="flex-1 min-w-0">
-                  <span className="block font-pretendard font-bold text-[16px] text-text-pri">{p.name}</span>
-                  <span className="block font-pretendard font-medium text-[13px] text-text-sec">{p.stamp}</span>
-                </span>
-                <span className={`w-11 h-11 rounded-full flex items-center justify-center shrink-0
-                                  ${on ? 'bg-primary text-white' : 'bg-bg-mute text-text-ter'}`}>
-                  {on ? <Check size={22} strokeWidth={3} /> : <Nfc size={20} />}
-                </span>
-              </button>
-            </li>
-          )
-        })}
-      </ul>
-    </section>
-  )
-}
-
-function RewardStep({ count, setStep }) {
-  const open = count >= GOAL
-  return (
-    <section className="mt-6">
-      <Bubble img={open ? '/images/character/galmae-v3.png' : '/images/character/galmae-main.png'}>
-        {open ? '완주 축하해요! 안내 자리에서 이 화면을 보여 주세요.' : `도장 ${GOAL}개부터 보상이 열려요. 지금 ${count}개예요.`}
-      </Bubble>
-      <div className={`mt-6 rounded-2xl border-2 p-5 text-center ${open ? 'border-primary' : 'border-border-def opacity-60'}`}>
-        <Gift size={28} className="mx-auto text-accent" />
-        <h2 className="mt-2 font-pretendard font-bold text-[22px] text-text-pri">묵호갈매 스티커</h2>
-        <img src="/images/goods-locamoa/sticker.jpg" alt="묵호갈매 스티커"
-          className="mt-4 w-full aspect-[4/3] rounded-xl object-cover" />
-        <p className="mt-4 font-pretendard font-bold text-[15px] text-text-pri">수령 장소 도째비골 스카이밸리 매표소 앞</p>
-        <p className="mt-1 font-pretendard font-medium text-[14px] text-text-sec">시범 운영일 13:00~18:00</p>
-      </div>
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <img src="/images/goods-locamoa/keyring.jpg" alt="묵호갈매 아크릴 키링" className="w-full aspect-square rounded-xl object-cover" />
-        <img src="/images/goods-locamoa/postcard.jpg" alt="묵호갈매 엽서" className="w-full aspect-square rounded-xl object-cover" />
-      </div>
-      <button type="button" onClick={() => setStep('survey')}
-        className="mt-5 w-full min-h-12 rounded-xl bg-accent text-white font-pretendard font-bold text-[16px]">
-        설문하고 받기
-      </button>
-    </section>
-  )
-}
-
-function SurveyStep({ answers, setAnswer, sent, send }) {
-  const done = QUESTIONS.every((q) => answers[q.id])
-  if (sent) {
-    return (
-      <section className="mt-6">
-        <Bubble img="/images/character/galmae-v3.png">고마워요! 묵호에서 또 만나요.</Bubble>
-      </section>
-    )
-  }
-  return (
-    <section className="mt-6">
-      <Bubble>여섯 문항이면 끝나요. 이름은 묻지 않아요.</Bubble>
-      <ol className="mt-6 grid gap-6">
-        {QUESTIONS.map((q, i) => {
-          const opts = q.type === 'scale' ? ['1', '2', '3', '4', '5'] : q.options
-          return (
-            <li key={q.id}>
-              <p className="font-pretendard font-bold text-[16px] leading-snug text-text-pri break-keep">
-                {i + 1}. {q.text}
-              </p>
-              {q.type === 'scale' && (
-                <div className="mt-1 flex justify-between font-pretendard text-[12px] text-text-meta">
-                  <span>전혀 아님</span><span>매우 그렇다</span>
-                </div>
-              )}
-              <div className={`mt-2 grid gap-2 ${q.type === 'scale' ? 'grid-cols-5' : 'grid-cols-2'}`}>
-                {opts.map((o) => (
-                  <button key={o} type="button" onClick={() => setAnswer(q.id, o)} aria-pressed={answers[q.id] === o}
-                    className={`min-h-11 rounded-xl border-2 font-pretendard font-bold text-[14px]
-                                ${answers[q.id] === o ? 'border-primary bg-primary text-white' : 'border-border-def bg-white text-text-pri'}`}>
-                    {o}
-                  </button>
-                ))}
-              </div>
-            </li>
-          )
-        })}
-      </ol>
-      <button type="button" disabled={!done} onClick={send}
-        className="mt-8 w-full min-h-12 rounded-xl bg-accent text-white font-pretendard font-bold text-[16px] disabled:opacity-40">
-        제출
-      </button>
-    </section>
   )
 }
 
 export default function MukhoTrialPage() {
   const [params, setParams] = useSearchParams()
-  const step = ['stamp', 'reward', 'survey'].includes(params.get('step')) ? params.get('step') : 'stamp'
-  const setStep = (s) => setParams({ step: s })
-  const [state, setState] = useState(load)
+  const festival = params.get('mode') === 'festival'
+  const admin = params.get('admin') === '1'
+  const places = useMemo(() => (festival ? [...BASE, FEST] : BASE), [festival])
+  const tabs = ['stamp', 'map', 'night', 'reward', 'survey']
+  const tab = tabs.includes(params.get('tab')) ? params.get('tab') : 'stamp'
+  const go = (t) => { const n = new URLSearchParams(params); n.set('tab', t); setParams(n); window.scrollTo(0, 0) }
+  const [s, setS] = useState(load)
+  const [sheet, setSheet] = useState(null)
   const [last, setLast] = useState(null)
+  useEffect(() => { localStorage.setItem(KEY, JSON.stringify(s)) }, [s])
+  useEffect(() => { flush() }, [])
 
-  useEffect(() => { window.localStorage.setItem(KEY, JSON.stringify(state)) }, [state])
+  const count = places.filter((p) => s.got[p.id]).length
+  const open = count >= GOAL
+  const next = places.find((p) => !s.got[p.id])
+  const lastPlace = places.find((p) => p.id === last)
+  const code = useMemo(() => `MH${String(Math.abs([...JSON.stringify(Object.keys(s.got).sort())].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)) % 10000).padStart(4, '0')}`, [s.got])
 
-  const toggle = (id) => {
-    setState((s) => {
-      const has = s.got.includes(id)
-      if (!has) setLast(id)
-      return { ...s, got: has ? s.got.filter((g) => g !== id) : [...s.got, id] }
-    })
+  const take = (p) => {
+    if (s.got[p.id]) { setSheet(p); return }
+    setS((v) => ({ ...v, got: { ...v.got, [p.id]: Date.now() } }))
+    setLast(p.id)
+    setSheet(null)
   }
+  const fromHere = lastPlace && next ? walk(km(lastPlace.pos, next.pos)) : null
+
+  const items = [
+    { id: 'stamp', label: '도장', Icon: Stamp },
+    { id: 'map', label: '지도', Icon: MapIcon },
+    { id: 'night', label: '1박 코스', Icon: Moon },
+    { id: 'reward', label: '보상', Icon: Gift, dot: open && !s.sent },
+    { id: 'survey', label: '설문', Icon: ClipboardList }
+  ]
 
   return (
-    <div className="page-enter container-page max-w-[560px] py-8">
+    <div className="lm">
       <Helmet><title>묵호 도장 여행 | 동해사이</title></Helmet>
-      <h1 className="type-page-title text-text-pri">묵호 도장 여행</h1>
-      <Tabs step={step} setStep={setStep} unlocked={state.got.length >= GOAL} />
-      {step === 'stamp' && <StampStep got={state.got} toggle={toggle} last={last} />}
-      {step === 'reward' && <RewardStep count={state.got.length} setStep={setStep} />}
-      {step === 'survey' && (
-        <SurveyStep answers={state.answers} sent={state.sent}
-          setAnswer={(k, v) => setState((s) => ({ ...s, answers: { ...s.answers, [k]: v } }))}
-          send={() => setState((s) => ({ ...s, sent: true }))} />
-      )}
-      <p className="mt-10 border-t border-border-def pt-4 font-pretendard font-medium text-[13px] text-text-meta">
-        캐릭터 묵호갈매 제작 로캐모아<br />문의 ekjjodia@naver.com
-      </p>
-      <Link to="/pass" className="sr-only">내 패스</Link>
+      <div className="lm-shell">
+        <TopBar title="묵호 도장 여행" mode={festival ? '무릉제 기간' : null} />
+        <main className="lm-main">
+          {tab === 'stamp' && (<>
+            <GullBubble img={count >= GOAL ? '/images/character/galmae-v3.png' : '/images/character/galmae-main.png'}>
+              {lastPlace ? `${lastPlace.stamp} 받았어요. ` : ''}
+              {next ? `다음은 ${next.name}${fromHere ? `, ${fromHere}` : ''}. ${next.say}` : '도장을 모두 모았어요. 보상 탭에서 스티커를 받아 가요.'}
+            </GullBubble>
+            <ProgressRing value={count} total={places.length} label={open ? '보상이 열렸어요' : `${GOAL}개부터 스티커 보상`} />
+            <div className="lm-board" aria-label="도장판">
+              {places.map((p) => <StampSlot key={p.id} name={p.name.replace(' 스카이밸리', '')} on={!!s.got[p.id]} img="/images/character/galmae-v2.png" time={s.got[p.id] ? hhmm(s.got[p.id]) : ''} onClick={() => setSheet(p)} />)}
+            </div>
+            <h2 className="lm-h2">도장 장소</h2>
+            <div style={{ display: 'grid', gap: 12 }}>
+              {places.map((p) => <PlaceCard key={p.id} img={p.img} title={p.name} desc={p.find} on={!!s.got[p.id]} badge={s.got[p.id] ? '받음' : p.stamp} onClick={() => setSheet(p)} />)}
+            </div>
+          </>)}
+
+          {tab === 'map' && (<>
+            <GullBubble>{next ? `${next.name}로 가요. 노란 동그라미가 다음 장소예요.` : '모든 장소를 다녀왔어요.'}</GullBubble>
+            <MukhoMap places={places} got={s.got} nextId={next?.id} />
+            <div style={{ display: 'grid', gap: 12 }}>
+              {places.map((p, i) => {
+                const prev = i ? places[i - 1].pos : STATION
+                return <PlaceCard key={p.id} img={p.img} title={`${i + 1}. ${p.name}`} desc={`${i ? '앞 장소에서' : '묵호역에서'} ${walk(km(prev, p.pos))}`} on={!!s.got[p.id]} badge={s.got[p.id] ? '받음' : '도장'} onClick={() => setSheet(p)} />
+              })}
+            </div>
+          </>)}
+
+          {tab === 'night' && (<>
+            <GullBubble night img="/images/character/galmae-v4.png">당일로 돌아가기엔 묵호의 밤이 아까워요. 오후에 와서 다음 날 아침까지 걸어 봐요.</GullBubble>
+            <section className="lm-night" aria-label="1박 코스 시간표">
+              <h2 className="lm-h2">묵호 1박 코스</h2>
+              {NIGHT.map(([t, h, p]) => <div className="lm-time" key={t + h}><b>{t}</b><div><h3>{h}</h3><p>{p}</p></div></div>)}
+            </section>
+            <Button variant="primary" onClick={() => go('map')}>지도에서 코스 보기</Button>
+          </>)}
+
+          {tab === 'reward' && (<>
+            <GullBubble img={open ? '/images/character/galmae-v3.png' : '/images/character/galmae-main.png'}>
+              {open ? '완주 축하해요. 수령 자리에서 이 화면과 코드를 보여 주세요.' : `도장 ${GOAL}개부터 보상이 열려요. 지금 ${count}개예요.`}
+            </GullBubble>
+            <RewardCard img="/images/goods-locamoa/sticker.jpg" title="묵호갈매 스티커" code={open ? code : null} locked={!open}
+              rows={[['수령 자리', '도째비골 스카이밸리 매표소 앞'], ['운영 시간', '시범 운영일 13:00~18:00'], ['조건', `도장 ${GOAL}개와 설문`]]} />
+            {open && <Button variant="accent" onClick={() => go('survey')}>{s.sent ? '설문 완료' : '설문하고 받기'}</Button>}
+          </>)}
+
+          {tab === 'survey' && (s.sent
+            ? <GullBubble img="/images/character/galmae-v3.png">고마워요. 묵호에서 또 만나요.</GullBubble>
+            : (<>
+              <GullBubble>문항은 6개예요. 이름은 묻지 않아요.</GullBubble>
+              {QUESTIONS.map((q, i) => <SurveyQuestion key={q.id} no={i + 1} q={q} value={s.answers[q.id]} onChange={(v) => setS((x) => ({ ...x, answers: { ...x.answers, [q.id]: v } }))} />)}
+              <Button variant="accent" disabled={!QUESTIONS.every((q) => s.answers[q.id])}
+                onClick={async () => { await submitSurvey({ ...s.answers, stamps: count, festival }); setS((x) => ({ ...x, sent: true })) }}>제출</Button>
+            </>))}
+
+          {admin && (
+            <section className="lm-q" aria-label="운영자">
+              <h2 className="lm-h2">운영자</h2>
+              <p style={{ margin: 0 }}>이 기기에 쌓인 설문 {queueSize()}건</p>
+              <Button variant="ghost" onClick={() => { const b = new Blob(['\ufeff' + exportCsv()], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'mukho_survey.csv'; a.click() }}>CSV 내려받기</Button>
+            </section>
+          )}
+
+          <p className="lm-foot">캐릭터 묵호갈매 제작 로캐모아<br />문의 ekjjodia@naver.com</p>
+        </main>
+        <TabBar items={items} current={tab} onChange={go} />
+      </div>
+
+      <Sheet open={!!sheet} onClose={() => setSheet(null)} label={sheet ? `${sheet.name} 도장` : ''}>
+        {sheet && (<>
+          <img src={sheet.img} alt={sheet.name} style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', borderRadius: 16 }} />
+          <h2 className="lm-h2">{sheet.name}</h2>
+          <p style={{ margin: 0, fontWeight: 600, color: 'var(--ink-600)' }}>찾는 곳 {sheet.find}</p>
+          {s.got[sheet.id]
+            ? <Button variant="ghost" onClick={() => setSheet(null)}>{hhmm(s.got[sheet.id])}에 받은 도장</Button>
+            : <Button variant="accent" onClick={() => take(sheet)}>도장 받기</Button>}
+        </>)}
+      </Sheet>
     </div>
   )
 }
