@@ -42,6 +42,30 @@ const NIGHT = [
   ['08:00', '어달 해변 산책', '다음 날 아침 해변을 걷고 하룻밤 도장을 받아요.', '/images/character/galmae-v4.png']
 ]
 
+// 묵호갈매에게 묻기: 선택 양식 먼저, 답은 장소 카드 하나. 미리 정리한 안내라 바로 뜸
+const ASK = [
+  { id: 'who', q: '누구와 왔어요', opts: ['혼자', '친구', '가족', '연인'] },
+  { id: 'time', q: '묵호에 얼마나 있어요', opts: ['2시간', '반나절', '하룻밤'] },
+  { id: 'want', q: '지금 가장 궁금한 곳', opts: ['바다 전망', '저녁 식사', '야경', '쉴 곳'] }
+]
+function answer(a, got) {
+  const pick = (id) => BASE.find((p) => p.id === id)
+  let p
+  if (a.want === '저녁 식사') p = pick('port')
+  else if (a.want === '야경') p = pick('light')
+  else if (a.want === '쉴 곳') p = a.time === '하룻밤' ? pick('stay') : pick('alley')
+  else p = a.who === '가족' || a.time === '2시간' ? pick('light') : pick('sky')
+  if (got[p.id]) p = BASE.find((x) => !got[x.id]) || p
+  const why = {
+    port: '저녁은 항구 식당에서 먹고 등대로 올라가는 순서가 걷기 편해요.',
+    light: a.who === '가족' ? '등대 앞 마당이 넓어 아이와 쉬어 가기 좋아요.' : '해 질 무렵과 불 켜진 뒤 모두 바다가 잘 보여요.',
+    sky: '스카이워크 끝에서 발아래 바다를 볼 수 있어요. 월요일은 쉬어요.',
+    alley: '벽화 골목을 천천히 오르면 쉬어 갈 자리가 곳곳에 있어요.',
+    stay: '묵호에서 하룻밤 묵으면 다음 날 아침 어달 해변 산책을 안내해요.'
+  }[p.id] || p.say
+  return { p, why }
+}
+
 function km([a, b], [c, d]) {
   const R = 6371, r = Math.PI / 180
   const x = Math.sin(((c - a) * r) / 2) ** 2 + Math.cos(a * r) * Math.cos(c * r) * Math.sin(((d - b) * r) / 2) ** 2
@@ -102,6 +126,8 @@ export default function MukhoTrialPage() {
   const [last, setLast] = useState(null)
   const [qi, setQi] = useState(0)
   const [here, setHere] = useState(null)
+  const [ask, setAsk] = useState(null)
+  const [shared, setShared] = useState(false)
   useEffect(() => {
     if (tab !== 'map' || !navigator.geolocation) return
     const id = navigator.geolocation.watchPosition((g) => setHere([g.coords.latitude, g.coords.longitude]), () => {}, { enableHighAccuracy: true, maximumAge: 15000 })
@@ -121,6 +147,10 @@ export default function MukhoTrialPage() {
     setS((v) => ({ ...v, got: { ...v.got, [p.id]: Date.now() } }))
     setLast(p.id)
     setSheet(null)
+  }
+  const shareTrip = async () => {
+    const text = `묵호 도장 여행 ${count}곳 완주. ${places.filter((p) => s.got[p.id]).map((p) => p.name).join(', ')}`
+    try { if (navigator.share) await navigator.share({ title: '묵호 도장 여행', text, url: location.origin + '/mukho' }); else { await navigator.clipboard.writeText(text + ' ' + location.origin + '/mukho'); setShared(true) } } catch {}
   }
   const fromHere = next ? walk(km(lastPlace ? lastPlace.pos : STATION, next.pos)) : null
   const route = (p) => `https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.pos[0]},${p.pos[1]}`
@@ -144,6 +174,7 @@ export default function MukhoTrialPage() {
               {lastPlace ? `${lastPlace.stamp} 받았어요. ` : ''}
               {next ? next.say : '도장을 모두 모았어요. 보상을 받아 가요.'}
             </GullBubble>
+            <button type="button" className="lm-ask" onClick={() => setAsk({})}><img src="/images/character/galmae-main.png" alt="" /><span>묵호갈매에게 묻기</span></button>
             <StampCard count={count} total={places.length} goal={GOAL} open={open} sent={s.sent} onReward={() => go('reward')}>
               {places.map((p) => {
                 const t = s.got[p.id]
@@ -184,6 +215,7 @@ export default function MukhoTrialPage() {
             </GullBubble>
             <RewardCard img="/images/goods-locamoa/sticker.jpg" title="묵호갈매 스티커" code={open ? code : null} locked={!open}
               rows={[['수령 자리', '도째비골 스카이밸리 매표소 앞'], ['운영 시간', '시범 운영일 13:00~18:00'], ['조건', `도장 ${GOAL}개와 설문`]]} />
+            {open && <Button variant="ghost" onClick={shareTrip}>{shared ? '기록을 복사했어요' : '완주 기록 공유'}</Button>}
             {open && <Button variant="accent" onClick={() => go('survey')}>{s.sent ? '설문 완료' : '설문하고 받기'}</Button>}
           </>)}
 
@@ -215,6 +247,25 @@ export default function MukhoTrialPage() {
         </main>
         <TabBar items={items} current={tab} onChange={go} />
       </div>
+
+      <Sheet open={!!ask} onClose={() => setAsk(null)} label="묵호갈매에게 묻기">
+        {ask && (() => {
+          const step = ASK.find((x) => !ask[x.id])
+          if (step) return (<>
+            <div className="lm-askhead"><img src="/images/character/galmae-main.png" alt="" /><b>{step.q}</b><span>{ASK.indexOf(step) + 1} / {ASK.length}</span></div>
+            <div className="lm-chips">{step.opts.map((o) => <button key={o} type="button" className="lm-chip" onClick={() => setAsk((v) => ({ ...v, [step.id]: o }))}>{o}</button>)}</div>
+          </>)
+          const { p, why } = answer(ask, s.got)
+          return (<>
+            <div className="lm-askhead"><img src={p.art} alt="" /><b>{p.name}</b><span className="lm-tag">묵호갈매 추천</span></div>
+            <img src={p.img} alt={p.name} style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', borderRadius: 16 }} />
+            <p className="lm-askwhy">{why}</p>
+            <p className="lm-askmeta">{lastPlace ? lastPlace.name : '묵호역'}에서 {walk(km(lastPlace ? lastPlace.pos : STATION, p.pos))}<br />기준 동해사이 현장 조사(2026. 12.)</p>
+            <a className="lm-btn lm-btn--primary" href={route(p)} target="_blank" rel="noreferrer">길찾기</a>
+            <Button variant="ghost" onClick={() => setAsk({})}>다시 고르기</Button>
+          </>)
+        })()}
+      </Sheet>
 
       <Sheet open={!!sheet} onClose={() => setSheet(null)} label={sheet ? `${sheet.name} 도장` : ''}>
         {sheet && (<>

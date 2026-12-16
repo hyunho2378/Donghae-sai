@@ -204,3 +204,17 @@
 .lm-scard { grid-template-columns: minmax(0, 1fr); }
 .lm-scard .lm-board { min-width: 0; width: auto; margin: 0; }
 .lm-scard .lm-slot { min-width: 0; }
+
+/* 묵호갈매에게 묻기 */
+.lm-ask{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:8px 16px 8px 8px;border:2px solid var(--sea-600,#0062F0);border-radius:999px;background:#fff;font-size:17px;font-weight:700;color:var(--sea-600,#0062F0);cursor:pointer}
+.lm-ask img{width:40px;height:40px;object-fit:contain}
+.lm-askhead{display:flex;align-items:center;gap:12px}
+.lm-askhead img{width:48px;height:48px;object-fit:contain}
+.lm-askhead b{font-size:20px;flex:1;word-break:keep-all}
+.lm-askhead span{font-size:15px;font-weight:700}
+.lm-tag{padding:4px 10px;border-radius:999px;background:#081633;color:#fff}
+.lm-chips{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.lm-chip{min-height:56px;border-radius:16px;border:2px solid #081633;background:#fff;font-size:17px;font-weight:700;color:#081633;cursor:pointer}
+.lm-chip:active{background:#081633;color:#fff}
+.lm-askwhy{margin:0;font-size:17px;line-height:1.6;word-break:keep-all}
+.lm-askmeta{margin:0;font-size:15px;line-height:1.5;color:#081633}
