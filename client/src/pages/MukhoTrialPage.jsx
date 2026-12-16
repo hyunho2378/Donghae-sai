@@ -8,18 +8,18 @@ import { submitSurvey, flush, exportCsv, queueSize } from '../lib/surveySink'
 // 묵호권 도장 장소. 좌표 출처 OpenStreetMap(2026. 12. 16. 조회), 스카이밸리와 숙소는 대략값
 const BASE = [
   { id: 'alley', name: '논골담길', stamp: '골목 도장', color: '#0A7A5A', art: '/images/character/galmae-v1.png', hint: '골목 입구 안내판', img: '/images/places/nongol-damgil.jpg', pos: [37.5537, 129.1163],
-    find: '묵호항 건너편 골목 입구 안내판', say: '벽화 골목 끝까지 오르면 바다가 한눈에 들어와요. 오르막 끝에 등대가 있어요.' },
+    find: '묵호항 건너편 골목 입구 안내판', say: '등대에서 골목을 따라 내려오면 오르막 없이 벽화와 바다를 볼 수 있어요.', hours: '상시 개방, 주민이 사는 골목이라 밤늦게는 조용히 걸어요' },
   { id: 'light', name: '묵호등대', stamp: '등대 도장', color: '#D7261F', art: '/images/character/galmae-main.png', hint: '등대 앞 마당', img: '/images/places/mukho-lighthouse.jpg', pos: [37.5545, 129.1186],
-    find: '등대 앞 마당 해양문화공간 입구', say: '제 모자랑 같은 빨간 등대예요. 등대 앞에서 같이 사진 찍어요.' },
+    find: '등대 앞 마당 해양문화공간 입구', say: '제 모자랑 같은 빨간 등대예요. 등대 앞에서 같이 사진 찍어요.', hours: '등대 전망대 09:00~17:00, 연중무휴' },
   { id: 'sky', name: '도째비골 스카이밸리', stamp: '하늘길 도장', color: '#0062F0', art: '/images/character/galmae-v2.png', hint: '매표소 앞', img: '/images/places/dokkaebi-skyvalley.jpg', pos: [37.5572, 129.1196],
-    find: '스카이밸리 매표소 앞', say: '스카이워크 끝에 서면 발아래가 바다예요. 월요일은 쉬어요.' },
+    find: '스카이밸리 매표소 앞', say: '스카이워크 끝에 서면 발아래가 바다예요. 월요일은 쉬어요.', hours: '겨울 10:00~17:00, 표는 16:30까지, 월요일 휴장' },
   { id: 'port', name: '묵호항', stamp: '저녁 도장', color: '#B85C00', art: '/images/character/galmae-v3.png', hint: '활어 판매장 입구', img: '/images/places/mukho-port.jpg', pos: [37.5508, 129.1170],
-    find: '묵호항 활어 판매장 입구', say: '저녁은 묵호항에서 먹고 등대 야경을 보러 올라가요.' },
+    find: '묵호항 활어 판매장 입구', say: '저녁은 묵호항에서 먹고 해랑전망대에서 밤바다를 봐요.', hours: '활어 판매장 겨울 06:00~19:30, 해랑전망대 21:00까지' },
   { id: 'stay', name: '제휴 숙소', stamp: '하룻밤 도장', color: '#081633', art: '/images/character/galmae-v4.png', hint: '안내 데스크', img: '/images/character/galmae-v4.png', pos: [37.5478, 129.1098],
-    find: '숙소 안내 데스크', say: '내일 아침 8시에 어달 해변 산책길을 알려 드릴게요. 푹 쉬어요.' }
+    find: '숙소 안내 데스크', say: '내일 아침 8시에 어달 해변 산책길을 알려 드릴게요. 푹 쉬어요.', hours: '체크인 시간은 숙소마다 달라요' }
 ]
 const FEST = { id: 'fest', name: '무릉제 행사장', stamp: '무릉제 도장', color: '#6B2FB3', art: '/images/character/galmae-v3.png', hint: '안내 부스', img: '/images/character/galmae-v3.png', pos: [37.5160, 129.1030],
-  find: '동해웰빙레포츠타운 안내 부스', say: '무릉제 행렬을 보고 오셨어요? 행사장 도장도 꼭 받아 가요.' }
+  find: '동해웰빙레포츠타운 안내 부스', say: '무릉제 행렬을 보고 오셨어요? 행사장 도장도 꼭 받아 가요.', hours: '축제 기간 행사장 운영 시간' }
 
 const GOAL = 3
 const KEY = 'locamoa-mukho-trial-v2'
@@ -33,12 +33,12 @@ const QUESTIONS = [
   { id: 'q6', text: '묵호를 다시 찾을 의향이 있으신가요', type: 'scale' }
 ]
 const NIGHT = [
-  ['15:00', '묵호역 도착', '역에서 묵호항까지 걸어서 약 15분이에요.', '/images/regions/mukho.jpg'],
-  ['15:30', '논골담길', '골목을 따라 오르며 골목 도장을 받아요.', '/images/places/nongol-damgil.jpg'],
-  ['16:30', '묵호등대', '등대 마당에서 바다를 내려다봐요.', '/images/places/mukho-lighthouse.jpg'],
-  ['17:00', '도째비골 스카이밸리', '해 지기 전 하늘길을 걸어요. 월요일은 쉬어요.', '/images/places/dokkaebi-skyvalley.jpg'],
-  ['18:30', '묵호항 저녁', '항구 식당에서 저녁을 먹어요.', '/images/places/mukho-port.jpg'],
-  ['20:00', '등대 야경', '불 켜진 등대를 보고 숙소로 가요.', '/images/places/mukho-lighthouse.jpg'],
+  ['14:30', '묵호역 도착', '짐은 숙소에 먼저 맡기고 택시로 등대 주차장까지 올라가요.', '/images/regions/mukho.jpg'],
+  ['15:00', '묵호등대', '전망대는 17시에 닫아요. 먼저 올라가 바다를 내려다봐요.', '/images/places/mukho-lighthouse.jpg'],
+  ['15:30', '도째비골 스카이밸리', '겨울에는 표를 16시 30분까지 팔아요. 월요일은 쉬어요.', '/images/places/dokkaebi-skyvalley.jpg'],
+  ['16:30', '논골담길', '골목을 따라 내려오며 골목 도장을 받아요.', '/images/places/nongol-damgil.jpg'],
+  ['17:30', '묵호항 저녁', '가게가 일찍 닫는 편이라 저녁은 이르게 먹어요.', '/images/places/mukho-port.jpg'],
+  ['19:00', '해랑전망대 야경', '밤 9시까지 열어요. 바다 위 다리에서 불 켜진 등대를 봐요.', '/images/places/mukho-lighthouse.jpg'],
   ['08:00', '어달 해변 산책', '다음 날 아침 해변을 걷고 하룻밤 도장을 받아요.', '/images/character/galmae-v4.png']
 ]
 
@@ -52,15 +52,15 @@ function answer(a, got) {
   const pick = (id) => BASE.find((p) => p.id === id)
   let p
   if (a.want === '저녁 식사') p = pick('port')
-  else if (a.want === '야경') p = pick('light')
+  else if (a.want === '야경') p = pick('port')
   else if (a.want === '쉴 곳') p = a.time === '하룻밤' ? pick('stay') : pick('alley')
   else p = a.who === '가족' || a.time === '2시간' ? pick('light') : pick('sky')
   if (got[p.id]) p = BASE.find((x) => !got[x.id]) || p
   const why = {
-    port: '저녁은 항구 식당에서 먹고 등대로 올라가는 순서가 걷기 편해요.',
-    light: a.who === '가족' ? '등대 앞 마당이 넓어 아이와 쉬어 가기 좋아요.' : '해 질 무렵과 불 켜진 뒤 모두 바다가 잘 보여요.',
-    sky: '스카이워크 끝에서 발아래 바다를 볼 수 있어요. 월요일은 쉬어요.',
-    alley: '벽화 골목을 천천히 오르면 쉬어 갈 자리가 곳곳에 있어요.',
+    port: a.want === '야경' ? '해 진 뒤에는 묵호항 옆 해랑전망대가 밤 9시까지 열려 밤바다를 볼 수 있어요.' : '묵호 가게는 일찍 닫는 편이라 저녁은 6시 전에 항구에서 먹는 편이 좋아요.',
+    light: a.who === '가족' ? '등대 주차장까지 택시로 올라가면 아이와 오르막 없이 시작해요. 등대 앞 마당이 넓어 쉬어 가기 좋아요.' : '등대에서 시작해 골목을 내려오면 오르막 없이 묵호를 다 볼 수 있어요.',
+    sky: '스카이워크 끝에서 발아래 바다를 볼 수 있어요. 겨울에는 표를 16시 30분까지 팔아요.',
+    alley: '경사와 계단이 많은 골목이에요. 중간 바람의 언덕에서 쉬어 가요.',
     stay: '묵호에서 하룻밤 묵으면 다음 날 아침 어달 해변 산책을 안내해요.'
   }[p.id] || p.say
   return { p, why }
@@ -260,7 +260,7 @@ export default function MukhoTrialPage() {
             <div className="lm-askhead"><img src={p.art} alt="" /><b>{p.name}</b><span className="lm-tag">묵호갈매 추천</span></div>
             <img src={p.img} alt={p.name} style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', borderRadius: 16 }} />
             <p className="lm-askwhy">{why}</p>
-            <p className="lm-askmeta">{lastPlace ? lastPlace.name : '묵호역'}에서 {walk(km(lastPlace ? lastPlace.pos : STATION, p.pos))}<br />기준 동해사이 현장 조사(2026. 12.)</p>
+            <p className="lm-askmeta">{lastPlace ? lastPlace.name : '묵호역'}에서 {walk(km(lastPlace ? lastPlace.pos : STATION, p.pos))}<br />{p.hours}</p>
             <a className="lm-btn lm-btn--primary" href={route(p)} target="_blank" rel="noreferrer">길찾기</a>
             <Button variant="ghost" onClick={() => setAsk({})}>다시 고르기</Button>
           </>)
