@@ -1,26 +1,16 @@
 /* 동해사이 묵호 도장 여행: iOS 27 앱 모양. 값 출처 artifacts/피클버드뮤즈_실기기해체_20261217.md (키트 Large 글자 단계, 여백 20) */
 .gx {
-  --bg: #0A1426; --bg2: #15213A; --bg3: #1F2E4D;
-  --ink: #FFFFFF; --ink2: #C9D5EE; --ink3: #9DB0D6;
-  --sea: #1C3F95; --sun: #F0D368; --on-sun: #0A1426; --red: #DE3131; --link: #7FB2FF;
+  --bg: #121214; --bg2: #1E1E22; --bg3: #2A2A2F;
+  --ink: #FFFFFF; --ink2: #D1D1D6; --ink3: #A1A1A8;
+  --sea: #1C3F95; --sun: #F0D368; --on-sun: #121214; --red: #DE3131; --link: #7FB2FF;
   --glass: rgba(255,255,255,.08); --glass-on: rgba(255,255,255,.16); --glass-line: rgba(255,255,255,.18);
-  --hair: rgba(255,255,255,.10); --scrim: rgba(3,8,18,.62); --shadow: 0 8px 24px rgba(0,0,0,.35);
-  --decide-bg: #FFFFFF; --decide-ink: #0A1426; --pri: var(--sun); --on-pri: var(--on-sun); --tagc: var(--sun); --warn: #FF8A80;
+  --hair: rgba(255,255,255,.10); --scrim: rgba(0,0,0,.6); --shadow: 0 8px 24px rgba(0,0,0,.35);
+  --decide-bg: #FFFFFF; --decide-ink: #121214; --pri: var(--sun); --on-pri: var(--on-sun); --tagc: var(--sun); --warn: #FF8A80;
   color-scheme: dark;
   min-height: 100dvh; background: var(--bg); color: var(--ink);
   font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard Variable", Pretendard, sans-serif;
   font-size: 17px; line-height: 22px; letter-spacing: 0;
   word-break: keep-all; overflow-wrap: anywhere; -webkit-font-smoothing: antialiased;
-}
-@media (prefers-color-scheme: light) {
-  .gx {
-    --bg: #F2F5FB; --bg2: #FFFFFF; --bg3: #E4EBF7;
-    --ink: #0A1426; --ink2: #2C3A57; --ink3: #44557A;
-    --link: #1C3F95; --glass: rgba(255,255,255,.62); --glass-on: rgba(28,63,149,.12); --glass-line: rgba(255,255,255,.9);
-    --hair: rgba(10,20,38,.10); --scrim: rgba(10,20,38,.38); --shadow: 0 8px 24px rgba(10,20,38,.12);
-    --decide-bg: #1C3F95; --decide-ink: #FFFFFF; --pri: #1C3F95; --on-pri: #FFFFFF; --tagc: #1C3F95; --warn: #C62828;
-    color-scheme: light;
-  }
 }
 .gx *, .gx *::before, .gx *::after { box-sizing: border-box; }
 .gx :where(h1, h2, h3, p, ul, ol, dl, dd) { margin: 0; padding: 0; }
@@ -40,8 +30,7 @@
 .gx-top { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: 44px 1fr 44px; align-items: start; padding: calc(env(safe-area-inset-top) + 12px) 20px 12px; background: var(--bg); }
 .gx-top > .gx-circle { margin-top: 8px; }
 .gx-me { position: relative; display: grid; justify-items: center; }
-.gx-glow { position: absolute; top: -40px; width: 220px; height: 160px; border-radius: 50%; background: radial-gradient(closest-side, rgba(28,63,149,.6), rgba(28,63,149,0)); pointer-events: none; }
-@media (prefers-color-scheme: light) { .gx-glow { background: radial-gradient(closest-side, rgba(28,63,149,.22), rgba(28,63,149,0)); } }
+.gx-glow { display: none; }
 .gx-ava { position: relative; width: 60px; height: 60px; border-radius: 50%; background: #FFFFFF; overflow: hidden; box-shadow: 0 0 0 3px rgba(255,255,255,.9); }
 .gx-ava img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; transform: scale(1.25); }
 .gx-ava--busy { animation: gx-bob 900ms ease-in-out infinite; }

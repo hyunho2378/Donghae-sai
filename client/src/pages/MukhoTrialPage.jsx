@@ -225,7 +225,7 @@ export default function MukhoTrialPage() {
 
   return (
     <div className="gx">
-      <Helmet><title>묵호 도장 여행 | 동해사이</title><meta name="theme-color" content="#0A1426" /></Helmet>
+      <Helmet><title>묵호 도장 여행 | 동해사이</title><meta name="theme-color" content="#121214" /></Helmet>
       <div className="gx-app">
         <header className="gx-top">
           <button type="button" className="gx-glass gx-circle" aria-label="메뉴" onClick={() => setDrawer(true)}><Menu /></button>
