@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
-import { Stamp, Map as MapIcon, MessageSquare, Sun, Check } from 'lucide-react'
+import { MessageCircle, Compass, Stamp, Map as MapIcon, CircleUser, Menu, Share, Plus, ArrowUp, ChevronRight, X, ClipboardList, Download, Clock } from 'lucide-react'
 import { SurveyQuestion } from '../components/ds'
-import '../styles/local-ds.css'
+import '../styles/mukho-ios.css'
 import { submitSurvey, flush, exportCsv, queueSize } from '../lib/surveySink'
 
 // 묵호권 도장 장소. 좌표 출처 OpenStreetMap(2026. 12. 16. 조회), 스카이밸리와 숙소는 대략값
@@ -42,29 +42,6 @@ const NIGHT = [
   ['19:00', '해랑전망대 야경', '밤 9시까지 열어요. 바다 위 다리에서 불 켜진 등대를 봐요.', '/images/places/mukho-lighthouse.jpg'],
   ['08:00', '어달 해변 산책', '다음 날 아침 해변을 걷고 하룻밤 도장을 받아요.', '/images/character/galmae-v4.png']
 ]
-
-// 묵호갈매에게 묻기: 선택 칩을 먼저 고르고, 답은 장소 카드 하나. 미리 정리한 안내라 바로 뜸
-const ASK = [
-  { id: 'who', q: '누구와 왔어요', opts: ['혼자', '친구', '가족', '연인'] },
-  { id: 'time', q: '묵호에 얼마나 있어요', opts: ['2시간', '반나절', '하룻밤'] },
-  { id: 'want', q: '지금 가고 싶은 곳', opts: ['바다 전망', '저녁 식사', '야경', '쉴 곳'] }
-]
-function answer(a, got) {
-  const pick = (id) => BASE.find((p) => p.id === id)
-  let p
-  if (a.want === '저녁 식사' || a.want === '야경') p = pick('port')
-  else if (a.want === '쉴 곳') p = a.time === '하룻밤' ? pick('stay') : pick('alley')
-  else p = a.who === '가족' || a.time === '2시간' ? pick('light') : pick('sky')
-  if (got[p.id]) { const q = BASE.find((x) => !got[x.id]); if (q) return { p: q, why: q.say } }
-  const why = {
-    port: a.want === '야경' ? '해 진 뒤에는 묵호항 옆 해랑전망대에서 밤바다를 볼 수 있어요.' : '묵호 가게는 일찍 닫는 편이라 저녁은 6시 전에 항구에서 먹어요.',
-    light: a.who === '가족' ? '등대 주차장까지 택시로 올라가면 아이와 오르막 없이 시작해요.' : '등대에서 시작해 골목을 내려오면 오르막 없이 묵호를 둘러봐요.',
-    sky: '스카이워크 끝에서 발아래 바다를 볼 수 있어요.',
-    alley: '경사와 계단이 많은 골목이라 바람의 언덕에서 쉬어 가요.',
-    stay: '묵호에서 하룻밤 묵으면 다음 날 아침 어달 해변 산책을 안내해요.'
-  }[p.id] || p.say
-  return { p, why }
-}
 
 function km([a, b], [c, d]) {
   const R = 6371, r = Math.PI / 180
@@ -113,9 +90,43 @@ function MukhoMap({ places, got, nextId, here }) {
   )
 }
 
+// 묵호갈매에게 묻기: 번호 버튼으로 고르고, 답은 말풍선 한 줄과 장소 카드. 미리 정리한 안내라 인터넷 없이도 바로 뜸
+const PICKS = [
+  { id: 'near', label: '지금 가까운 곳' },
+  { id: 'easy', label: '계단 적은 길' },
+  { id: 'kid', label: '아이와 걷기 좋은 곳' },
+  { id: 'dinner', label: '저녁 먹을 곳' },
+  { id: 'night', label: '밤바다 보기' },
+  { id: 'stay', label: '하룻밤 묵기' }
+]
+const WHY = {
+  easy: ['light', '등대 주차장까지 택시로 올라가면 오르막 없이 골목을 내려와요.'],
+  kid: ['light', '등대 주차장에서 시작하면 아이와 오르막 없이 걸어요.'],
+  dinner: ['port', '묵호 가게는 일찍 닫는 편이라 저녁은 6시 전에 항구에서 먹어요.'],
+  night: ['port', '해 진 뒤에는 묵호항 옆 해랑전망대에서 밤바다를 봐요. 21시까지 열어요.'],
+  stay: ['stay', '묵호에서 하룻밤 묵으면 다음 날 아침 어달 해변 산책길을 알려 드려요.']
+}
+function route(text) {
+  const t = text.replace(/\s/g, '')
+  if (/밥|저녁|식당|회|먹/.test(t)) return 'dinner'
+  if (/야경|밤|해랑/.test(t)) return 'night'
+  if (/아이|애|유모차/.test(t)) return 'kid'
+  if (/계단|오르막|힘들|다리/.test(t)) return 'easy'
+  if (/숙소|잠|하룻밤|묵을/.test(t)) return 'stay'
+  return 'near'
+}
+function reply(id, places, got) {
+  const next = places.find((p) => !got[p.id]) || places[0]
+  if (id === 'near') return { p: next, why: next.say }
+  const [pid, why] = WHY[id]
+  const p = places.find((x) => x.id === pid)
+  if (got[p.id] && id !== 'night' && id !== 'dinner') return { p: next, why: `${short(p.name)} 도장은 이미 받았어요. 다음은 ${short(next.name)}예요.` }
+  return { p, why }
+}
+
 const short = (n) => n.replace('도째비골 ', '')
-const Face = ({ src = '/images/character/galmae-main.png' }) => <span className="dds-face"><img src={src} alt="" /></span>
-const Kv = ({ rows }) => <dl className="dds-kv">{rows.map(([k, v]) => <div key={k} style={{ display: 'contents' }}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+const ART = '/images/character/galmae-main.png'
+const Rows = ({ rows }) => <dl className="gx-kv">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
 
 // 오늘 묵호: 공식 운영 시간만 (출처 동해시 관광 누리집, 2026. 12. 17. 확인)
 function today() {
@@ -133,18 +144,22 @@ export default function MukhoTrialPage() {
   const festival = params.get('mode') === 'festival'
   const admin = params.get('admin') === '1'
   const places = useMemo(() => (festival ? [...BASE, FEST] : BASE), [festival])
-  const tabs = ['stamp', 'map', 'ask', 'today', 'survey']
-  const tab = tabs.includes(params.get('tab')) ? params.get('tab') : 'stamp'
-  const go = (t) => { const n = new URLSearchParams(params); n.set('tab', t); setParams(n); window.scrollTo(0, 0) }
+  const tabs = ['ask', 'today', 'stamp', 'map', 'me', 'survey']
+  const tab = tabs.includes(params.get('tab')) ? params.get('tab') : 'ask'
+  const go = (t) => { const n = new URLSearchParams(params); n.set('tab', t); setParams(n); setDrawer(false); window.scrollTo(0, 0) }
   const [s, setS] = useState(load)
   const [sheet, setSheet] = useState(null)
   const [last, setLast] = useState(null)
   const [toast, setToast] = useState(null)
   const [qi, setQi] = useState(0)
   const [here, setHere] = useState(null)
-  const [ask, setAsk] = useState({})
-  const [claim, setClaim] = useState(false)
+  const [chat, setChat] = useState([])
+  const [busy, setBusy] = useState(false)
+  const [draft, setDraft] = useState('')
+  const [cat, setCat] = useState('추천')
+  const [drawer, setDrawer] = useState(false)
   const [shared, setShared] = useState(false)
+  const endRef = useRef(null)
   useEffect(() => {
     if (tab !== 'map' || !navigator.geolocation) return
     const id = navigator.geolocation.watchPosition((g) => setHere([g.coords.latitude, g.coords.longitude]), () => {}, { enableHighAccuracy: true, maximumAge: 15000 })
@@ -153,6 +168,7 @@ export default function MukhoTrialPage() {
   useEffect(() => { localStorage.setItem(KEY, JSON.stringify(s)) }, [s])
   useEffect(() => { flush() }, [])
   useEffect(() => { if (!toast) return; const t = setTimeout(() => setToast(null), 2400); return () => clearTimeout(t) }, [toast])
+  useEffect(() => { if (tab === 'ask' && chat.length) endRef.current?.scrollIntoView({ block: 'end' }) }, [chat, busy, tab])
 
   const count = places.filter((p) => s.got[p.id]).length
   const open = count >= GOAL
@@ -160,209 +176,254 @@ export default function MukhoTrialPage() {
   const next = places.find((p) => !s.got[p.id])
   const lastPlace = places.find((p) => p.id === last)
   const code = useMemo(() => `MH${String(Math.abs([...JSON.stringify(Object.keys(s.got).sort())].reduce((a, c) => (a * 31 + c.charCodeAt(0)) | 0, 7)) % 10000).padStart(4, '0')}`, [s.got])
-  const from = lastPlace || null
-  const fromHere = (p) => walk(km(from ? from.pos : STATION, p.pos))
-  const route = (p) => `https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.pos[0]},${p.pos[1]}`
+  const fromHere = (p) => walk(km(lastPlace ? lastPlace.pos : STATION, p.pos)).replace('걸어서 ', '')
+  const kakao = (p) => `https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.pos[0]},${p.pos[1]}`
 
   const take = (p) => {
     if (s.got[p.id]) return
     setS((v) => ({ ...v, got: { ...v.got, [p.id]: Date.now() } }))
-    setLast(p.id); setSheet(null); setToast(`${short(p.name)} 도장을 찍었어요`)
+    setLast(p.id); setSheet({ p, done: true })
   }
   const shareTrip = async () => {
-    const text = `묵호 도장 여행 완주. ${places.filter((p) => s.got[p.id]).map((p) => p.name).join(', ')}`
-    try { if (navigator.share) await navigator.share({ title: '묵호 도장 여행', text, url: location.origin + '/mukho' }); else { await navigator.clipboard.writeText(text + ' ' + location.origin + '/mukho'); setShared(true) } } catch {}
+    const text = `묵호 도장 여행. ${places.filter((p) => s.got[p.id]).map((p) => p.name).join(', ')}`
+    try { if (navigator.share) await navigator.share({ title: '묵호 도장 여행', text, url: location.origin + '/mukho' }); else { await navigator.clipboard.writeText(text + ' ' + location.origin + '/mukho'); setShared(true); setToast('기록을 복사했어요') } } catch {}
   }
-  const hero = all ? (s.claimed ? '수령 자리에서 코드를 보여 주세요' : '보상 받을 차례예요') : next.id === 'sky' && new Date().getDay() !== 1 ? '오늘 묵호, 해 지기 전에 스카이밸리부터' : `다음은 ${short(next.name)}`
-  const state = all ? '완주' : `다음 도장 ${short(next.name)}`
-  const items = [['stamp', '도장', Stamp], ['map', '지도', MapIcon], ['ask', '묻기', MessageSquare], ['today', '오늘 묵호', Sun]]
+  const ask = (id, text) => {
+    if (busy) return
+    setChat((c) => [...c, { me: text }]); setBusy(true)
+    setTimeout(() => { setChat((c) => [...c, { ans: reply(id, places, s.got) }]); setBusy(false) }, 700)
+  }
+  const state = busy ? '찾는 중' : all ? '묵호 도장 여행 완주' : sheet?.done ? `${short(sheet.p.name)} 도장 찍음` : `다음 도장 ${short(next.name)}`
+  const items = [['ask', '묻기', MessageCircle], ['today', '오늘', Compass], ['stamp', '도장', Stamp], ['map', '지도', MapIcon], ['me', '나', CircleUser]]
+  const cur = tab === 'survey' ? 'me' : tab
 
-  const Head = ({ sub, children }) => (
-    <header className="dds-head">
-      <div className="dds-who"><Face /><div><b>묵호갈매</b><span>{sub || state}</span></div></div>
-      {children}
-    </header>
+  const Bubble = ({ children, me }) => <div className={`gx-b${me ? ' gx-b--me' : ''}`}>{children}</div>
+  const Options = ({ title }) => (
+    <Bubble>
+      <p>{title}</p>
+      <ol className="gx-opts">
+        {PICKS.map((o, i) => <li key={o.id}><button type="button" disabled={busy} onClick={() => ask(o.id, o.label)}><span>{i + 1}</span>{o.label}</button></li>)}
+      </ol>
+    </Bubble>
   )
-  const Prog = () => (<>
-    <div className="dds-prog"><span>{festival ? '묵호 도장 여행, 무릉제 기간' : '묵호 도장 여행'}</span><span>{count}/{places.length}</span></div>
-    <div className="dds-bar" role="progressbar" aria-valuemin={0} aria-valuemax={places.length} aria-valuenow={count}><i style={{ width: `${(count / places.length) * 100}%` }} /></div>
-  </>)
-  const askDone = ASK.every((x) => ask[x.id])
-  const res = askDone ? answer(ask, s.got) : null
+  const PlaceCard = ({ p }) => (
+    <article className="gx-place">
+      <h3>{p.name}</h3>
+      <p className="gx-place__sub">{p.find}</p>
+      <div className="gx-place__body">
+        <img src={p.img} alt={p.name} />
+        <Rows rows={[['운영 시간', p.hours.split(',').slice(0, 2).join(',')], ['걷는 시간', fromHere(p)], ['도장', s.got[p.id] ? `${hhmm(s.got[p.id])} 받음` : p.stamp]]} />
+      </div>
+      <a className="gx-link" href={kakao(p)} target="_blank" rel="noreferrer">카카오맵에서 길찾기</a>
+    </article>
+  )
+  const feed = today()
+  const feedFor = { sky: feed[0], light: feed[1], port: feed[2] }
+  const catOf = { sky: '볼 곳', light: '볼 곳', alley: '볼 곳', port: '먹을 곳', stay: '쉴 곳', fest: '볼 곳' }
+  const order = ['sky', 'light', 'alley', 'port', 'stay', 'fest']
+  const list = order.map((id) => places.find((p) => p.id === id)).filter(Boolean).filter((p) => cat === '추천' || catOf[p.id] === cat)
 
   return (
-    <div className="lm dds" data-theme="donghae">
-      <Helmet><title>묵호 도장 여행 | 동해사이</title></Helmet>
-      <div className="dds-shell">
-        {tab === 'stamp' && (<>
-          <Head><h1 className="dds-hero">{hero}</h1><Prog /></Head>
-          <main className="dds-body">
-            {all && (
-              <section className="dds-done" aria-label="완주">
-                <Face src="/images/character/galmae-v3.png" />
-                <h3>묵호 도장 여행 완주</h3>
-                <p>{short(places[0].name)}에서 {short(places[places.length - 1].name)}까지</p>
-              </section>
-            )}
-            {!all && next && (
-              <article className="dds-card">
-                <span className="dds-tag">다음 장소</span>
-                <img className="dds-photo" src={next.img} alt={next.name} />
-                <h3>{next.name}</h3>
-                <p>{next.find}</p>
-                <Kv rows={[['걷는 시간', fromHere(next).replace('걸어서 ', '')], ['운영 시간', next.hours.split(',')[0]]]} />
-                <div className="dds-btns">
-                  <button type="button" className="dds-btn dds-btn--sec" onClick={() => setSheet(next)}>도장 받기</button>
-                  <a className="dds-btn dds-btn--pri" href={route(next)} target="_blank" rel="noreferrer">길찾기</a>
-                </div>
-              </article>
-            )}
-            <h2 className="dds-scr">도장 판</h2>
-            <div className="dds-grid">
-              {places.map((p) => {
-                const t = s.got[p.id]
+    <div className="gx">
+      <Helmet><title>묵호 도장 여행 | 동해사이</title><meta name="theme-color" content="#0A1426" /></Helmet>
+      <div className="gx-app">
+        <header className="gx-top">
+          <button type="button" className="gx-glass gx-circle" aria-label="메뉴" onClick={() => setDrawer(true)}><Menu /></button>
+          <div className="gx-me">
+            <span className="gx-glow" aria-hidden="true" />
+            <span className={`gx-ava${busy ? ' gx-ava--busy' : ''}`}><img src={ART} alt="묵호갈매" /></span>
+            <span className="gx-glass gx-name"><b>묵호갈매</b><small>{state}</small></span>
+          </div>
+          <button type="button" className="gx-glass gx-circle" aria-label="공유" onClick={shareTrip}><Share /></button>
+        </header>
+
+        <main className={`gx-main gx-main--${tab}`}>
+          {tab === 'ask' && (
+            <section className="gx-chat" aria-live="polite">
+              <Bubble><p>묵호에 오셨군요. 저는 등대 모자를 쓴 갈매기 묵호갈매예요.</p></Bubble>
+              {festival && <Bubble><p>무릉제 기간에는 동해웰빙레포츠타운 안내 부스에서도 도장을 받아요.</p></Bubble>}
+              <Options title="어디부터 갈지 골라 주세요." />
+              {chat.map((m, i) => m.me
+                ? <Bubble key={i} me><p>{m.me}</p></Bubble>
+                : (<div key={i} className="gx-turn">
+                    <Bubble><p>{m.ans.why}</p></Bubble>
+                    <PlaceCard p={m.ans.p} />
+                    {!s.got[m.ans.p.id] && (
+                      <Bubble><p>{short(m.ans.p.name)}에 도착하면 도장을 받아요.</p>
+                        <button type="button" className="gx-decide" onClick={() => setSheet({ p: m.ans.p })}>{short(m.ans.p.name)} 도장 받기</button>
+                      </Bubble>
+                    )}
+                    {i === chat.length - 1 && <Options title="다른 곳도 찾아 드릴까요." />}
+                  </div>))}
+              {busy && <div className="gx-b gx-typing" aria-label="찾는 중"><i /><i /><i /></div>}
+              <div ref={endRef} />
+            </section>
+          )}
+
+          {tab === 'today' && (<>
+            <h1 className="gx-title">오늘 묵호</h1>
+            <div className="gx-chips" role="tablist">
+              {['추천', '볼 곳', '먹을 곳', '쉴 곳'].map((c) => <button key={c} type="button" role="tab" aria-selected={cat === c} onClick={() => setCat(c)}>{c}</button>)}
+            </div>
+            <p className="gx-sec">지금 갈 만한 곳</p>
+            <ul className="gx-list">
+              {list.map((p) => {
+                const f = feedFor[p.id]
                 return (
-                  <button key={p.id} type="button" className={`dds-st${t ? ' dds-st--on' : ''}${p.id === last ? ' dds-st--new' : ''}`} style={{ '--stc': p.color }} aria-label={`${p.name} 도장${t ? ' 받음' : ''}`} onClick={() => setSheet(p)}>
-                    {t ? <><img src={p.art} alt="" /><span>{short(p.name)}</span></> : <>{short(p.name)}<small>도장 전</small></>}
-                  </button>
+                  <li key={p.id}>
+                    <span className="gx-ico" style={{ '--c': p.color }}><img src={p.art} alt="" /></span>
+                    <div>
+                      {f && <span className={`gx-tag${f[2] ? ' gx-tag--warn' : ''}`}><Clock aria-hidden="true" />{f[0]}</span>}
+                      <h3>{p.name}</h3>
+                      <p>{f ? f[1] : p.say}</p>
+                      <div className="gx-row"><small>{s.got[p.id] ? `${hhmm(s.got[p.id])} 도장 받음` : p.hours.split(',')[0]}</small><a className="gx-mini" href={kakao(p)} target="_blank" rel="noreferrer">가기</a></div>
+                    </div>
+                  </li>
                 )
               })}
-            </div>
-            <span className="dds-off">인터넷 없이도 도장 저장</span>
-            {s.claimed
-              ? <article className="dds-card"><h3>묵호갈매 스티커</h3><p>수령 자리에서 이 코드를 보여 주세요.</p><div className="dds-code" style={{ textAlign: 'center' }}>{code}</div><Kv rows={[['수령 자리', '스카이밸리 매표소 앞'], ['운영 시간', '시범 운영일 13:00~18:00']]} /></article>
-              : <div className="dds-btns dds-btns--flat"><button type="button" className="dds-btn dds-btn--pri" disabled={!open} onClick={() => setClaim(true)}>{open ? '보상 받기' : '도장을 더 모으면 보상이 열려요'}</button></div>}
-            {(all || s.claimed) && (
-              <div className="dds-btns dds-btns--flat">
-                <button type="button" className="dds-btn dds-btn--sec" onClick={() => go('survey')}>{s.sent ? '설문 완료' : '설문하기'}</button>
-                <button type="button" className="dds-btn dds-btn--pri" onClick={shareTrip}>{shared ? '기록을 복사했어요' : '공유하기'}</button>
-              </div>
-            )}
-          </main>
-        </>)}
+            </ul>
+            <p className="gx-sec">묵호 1박 코스</p>
+            <ol className="gx-group gx-course">
+              {NIGHT.map(([t, h, p]) => <li key={t + h}><b>{t}</b><div><h3>{h}</h3><p>{p}</p></div></li>)}
+            </ol>
+          </>)}
 
-        {tab === 'ask' && (<>
-          <Head sub={askDone ? '추천을 골랐어요' : '길 찾는 중'} />
-          <main className="dds-body">
-            <h1 className="dds-scr">어디로 갈까요</h1>
-            {ASK.map((x) => (
-              <section key={x.id} aria-label={x.q}>
-                <p className="dds-q">{x.q}</p>
-                <div className="dds-chips" style={{ marginTop: 8 }}>
-                  {x.opts.map((o) => <button key={o} type="button" className="dds-chip" aria-pressed={ask[x.id] === o} onClick={() => setAsk((v) => ({ ...v, [x.id]: o }))}>{o}</button>)}
+          {tab === 'stamp' && (<>
+            <h1 className="gx-title">도장</h1>
+            <section className="gx-group">
+              <div className="gx-prog"><b>{festival ? '묵호 도장 여행, 무릉제 기간' : '묵호 도장 여행'}</b><span>{count}/{places.length}</span></div>
+              <div className="gx-bar" role="progressbar" aria-valuemin={0} aria-valuemax={places.length} aria-valuenow={count}><i style={{ width: `${(count / places.length) * 100}%` }} /></div>
+              <div className="gx-stamps">
+                {places.map((p) => {
+                  const t = s.got[p.id]
+                  return (
+                    <button key={p.id} type="button" className={`gx-st${t ? ' gx-st--on' : ''}${p.id === last ? ' gx-st--new' : ''}`} style={{ '--c': p.color }} aria-label={`${p.name} 도장${t ? ' 받음' : ''}`} onClick={() => setSheet({ p })}>
+                      <span>{t ? <img src={p.art} alt="" /> : <Plus aria-hidden="true" />}</span>
+                      <b>{short(p.name)}</b>
+                      <small>{t ? hhmm(t) : '도장 전'}</small>
+                    </button>
+                  )
+                })}
+              </div>
+              <p className="gx-off">인터넷 없이도 이 휴대폰에 저장돼요</p>
+            </section>
+            <div className="gx-turn gx-turn--bot">
+              <div className="gx-mini-ava"><img src={ART} alt="" /></div>
+              {s.claimed ? (
+                <Bubble><p>수령 자리에서 이 코드를 보여 주세요.</p><div className="gx-code">{code}</div>
+                  <Rows rows={[['수령 자리', '스카이밸리 매표소 앞'], ['운영 시간', '시범 운영일 13:00~18:00']]} /></Bubble>
+              ) : open ? (
+                <Bubble><p>도장을 묵호갈매 스티커로 바꿀 수 있어요. 바꾸면 도장 판이 수령 완료로 바뀌고 되돌릴 수 없어요.</p>
+                  <Rows rows={[['수령 자리', '스카이밸리 매표소 앞'], ['운영 시간', '시범 운영일 13:00~18:00']]} />
+                  <button type="button" className="gx-decide" onClick={() => { setS((x) => ({ ...x, claimed: Date.now() })); setToast('스티커 수령 코드를 만들었어요') }}>스티커로 바꾸기</button>
+                </Bubble>
+              ) : (
+                <Bubble><p>{next ? `다음 도장은 ${short(next.name)}예요. 도장을 더 모으면 스티커로 바꿀 수 있어요.` : ''}</p>
+                  {next && <button type="button" className="gx-decide" onClick={() => setSheet({ p: next })}>{short(next.name)} 보기</button>}
+                </Bubble>
+              )}
+            </div>
+          </>)}
+
+          {tab === 'map' && (<>
+            <h1 className="gx-title">지도</h1>
+            <div className="gx-mapwrap"><MukhoMap places={places} got={s.got} nextId={next?.id} here={here} /></div>
+            <ul className="gx-list">
+              {places.map((p, i) => (
+                <li key={p.id} onClick={() => setSheet({ p })}>
+                  <span className={`gx-num${s.got[p.id] ? ' gx-num--on' : ''}`} style={{ '--c': p.color }}>{i + 1}</span>
+                  <div>
+                    <h3>{p.name}</h3>
+                    <p>{s.got[p.id] ? `${hhmm(s.got[p.id])} 도장 받음` : `${i ? '앞 장소에서' : '묵호역에서'} ${walk(km(i ? places[i - 1].pos : STATION, p.pos))}`}</p>
+                    <div className="gx-row"><small>{p.hint}</small><a className="gx-mini" href={kakao(p)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>가기</a></div>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>)}
+
+          {tab === 'me' && (<>
+            <h1 className="gx-title">나의 묵호</h1>
+            <section className={`gx-group gx-done${all ? ' gx-done--all' : ''}`}>
+              <img src={all ? '/images/character/galmae-v3.png' : ART} alt="" />
+              <div><h3>{all ? '묵호 도장 여행 완주' : '묵호 도장 여행 중'}</h3><p>{all ? `${short(places[0].name)}에서 ${short(places[places.length - 1].name)}까지` : `다음 도장 ${short(next.name)}`}</p></div>
+            </section>
+            <section className="gx-group">
+              <div className="gx-prog"><b>남긴 도장</b><span>{count}/{places.length}</span></div>
+              <Rows rows={places.map((p) => [p.name, s.got[p.id] ? `${hhmm(s.got[p.id])} 받음` : '아직'])} />
+            </section>
+            <ul className="gx-group gx-menu">
+              <li><button type="button" onClick={() => go('survey')}><span className="gx-sq" style={{ '--c': '#1C3F95' }}><ClipboardList /></span>{s.sent ? '설문 완료' : '묵호 도장 여행 설문'}<ChevronRight /></button></li>
+              <li><button type="button" onClick={shareTrip}><span className="gx-sq" style={{ '--c': '#DE3131' }}><Share /></span>{shared ? '기록을 복사했어요' : '여행 기록 공유'}<ChevronRight /></button></li>
+              {admin && <li><button type="button" onClick={() => { const b = new Blob(['\ufeff' + exportCsv()], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'mukho_survey.csv'; a.click() }}><span className="gx-sq" style={{ '--c': '#0A7A5A' }}><Download /></span>운영자 설문 내려받기, {queueSize()}건<ChevronRight /></button></li>}
+            </ul>
+            <p className="gx-foot">캐릭터 묵호갈매 제작 로캐모아, 문의 ekjjodia@naver.com</p>
+          </>)}
+
+          {tab === 'survey' && (<>
+            <h1 className="gx-title">설문</h1>
+            {s.sent ? <div className="gx-turn"><Bubble><p>답해 주셔서 고마워요. 묵호에서 또 만나요.</p></Bubble></div> : (
+              <section className="gx-group gx-survey">
+                <div className="gx-prog"><b>묵호 도장 여행 설문</b><span>{qi + 1}/{QUESTIONS.length}</span></div>
+                <div className="gx-bar"><i style={{ width: `${((qi + 1) / QUESTIONS.length) * 100}%` }} /></div>
+                <SurveyQuestion key={QUESTIONS[qi].id} no={qi + 1} q={QUESTIONS[qi]} value={s.answers[QUESTIONS[qi].id]}
+                  onChange={(v) => { setS((x) => ({ ...x, answers: { ...x.answers, [QUESTIONS[qi].id]: v } })); if (qi < QUESTIONS.length - 1) setTimeout(() => setQi((n) => Math.min(n + 1, QUESTIONS.length - 1)), 220) }} />
+                <div className="gx-pair">
+                  <button type="button" className="gx-btn gx-btn--glass" disabled={qi === 0} onClick={() => setQi((n) => n - 1)}>이전</button>
+                  {qi < QUESTIONS.length - 1
+                    ? <button type="button" className="gx-btn" disabled={!s.answers[QUESTIONS[qi].id]} onClick={() => setQi((n) => n + 1)}>다음</button>
+                    : <button type="button" className="gx-btn" disabled={!QUESTIONS.every((q) => s.answers[q.id])}
+                      onClick={async () => { await submitSurvey({ ...s.answers, stamps: count, festival }); setS((x) => ({ ...x, sent: true })) }}>제출</button>}
                 </div>
               </section>
-            ))}
-            <div className="dds-card" aria-live="polite">
-              {[['누구와 왔는지', 'who'], ['머무는 시간', 'time'], ['가고 싶은 곳', 'want']].map(([l, id]) => (
-                <div key={id} className="dds-step"><span className={`dds-dot${ask[id] ? '' : ' dds-dot--wait'}`}>{ask[id] && <Check strokeWidth={3} />}</span>{l}{ask[id] ? `: ${ask[id]}` : ''}</div>
-              ))}
-            </div>
-            {res && (
-              <article className="dds-card">
-                <span className="dds-tag">묵호갈매 추천</span>
-                <img className="dds-photo" src={res.p.img} alt={res.p.name} />
-                <h3>{res.p.name}</h3>
-                <p>{res.why}</p>
-                <Kv rows={[['걷는 시간', fromHere(res.p).replace('걸어서 ', '')], ['운영 시간', res.p.hours.split(',')[0]]]} />
-                <div className="dds-btns">
-                  <button type="button" className="dds-btn dds-btn--sec" onClick={() => setAsk({})}>다시 고르기</button>
-                  <a className="dds-btn dds-btn--pri" href={route(res.p)} target="_blank" rel="noreferrer">길찾기</a>
-                </div>
-              </article>
             )}
-          </main>
-        </>)}
+          </>)}
+        </main>
 
-        {tab === 'map' && (<>
-          <Head><Prog /></Head>
-          <main className="dds-body">
-            <h1 className="dds-scr">묵호 지도</h1>
-            <MukhoMap places={places} got={s.got} nextId={next?.id} here={here} />
-            {places.map((p, i) => (
-              <button key={p.id} type="button" className="dds-card" onClick={() => setSheet(p)} style={{ cursor: 'pointer' }}>
-                <h3>{i + 1}. {p.name}</h3>
-                <p>{s.got[p.id] ? `${hhmm(s.got[p.id])} 도장 받음` : `${i ? '앞 장소에서' : '묵호역에서'} ${walk(km(i ? places[i - 1].pos : STATION, p.pos))}`}</p>
-              </button>
+        <div className="gx-dock">
+          {tab === 'ask' && (
+            <form className="gx-glass gx-input" onSubmit={(e) => { e.preventDefault(); const v = draft.trim(); if (!v) return; setDraft(''); ask(route(v), v) }}>
+              <button type="button" className="gx-plain" aria-label="번호로 고르기" onClick={() => endRef.current?.scrollIntoView({ block: 'end' })}><Plus /></button>
+              <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="묵호갈매에게 묻기" aria-label="묵호갈매에게 묻기" />
+              <button type="submit" className="gx-send" aria-label="보내기" disabled={!draft.trim()}><ArrowUp /></button>
+            </form>
+          )}
+          <nav className="gx-glass gx-tabs" aria-label="묵호 도장 여행">
+            {items.map(([id, label, Icon]) => (
+              <button key={id} type="button" aria-label={label} aria-current={cur === id ? 'page' : undefined} onClick={() => go(id)}><Icon aria-hidden="true" /></button>
             ))}
-          </main>
-        </>)}
-
-        {tab === 'today' && (<>
-          <Head><h1 className="dds-hero">오늘 묵호</h1></Head>
-          <main className="dds-body">
-            {today().map(([h, p, warn]) => <article key={h} className={`dds-card${warn ? ' dds-card--warn' : ''}`}><h3>{h}</h3><p>{p}</p></article>)}
-            <h2 className="dds-scr">묵호 1박 코스</h2>
-            <div className="dds-card">
-              {NIGHT.map(([t, h, p]) => (
-                <div key={t + h} className="dds-time" style={{ padding: '8px 0' }}><b>{t}</b><div><h3>{h}</h3><p>{p}</p></div></div>
-              ))}
-            </div>
-            <div className="dds-btns dds-btns--flat"><button type="button" className="dds-btn dds-btn--pri" onClick={() => go('map')}>지도에서 코스 보기</button></div>
-          </main>
-        </>)}
-
-        {tab === 'survey' && (<>
-          <Head sub={s.sent ? '설문 완료' : '설문'} />
-          <main className="dds-body">
-            {s.sent ? <article className="dds-card"><h3>고마워요</h3><p>묵호에서 또 만나요.</p></article> : (<>
-              <h1 className="dds-scr">묵호 도장 여행 설문</h1>
-              <div className="dds-qstep" aria-label="설문 진행"><span>{qi + 1}/{QUESTIONS.length}</span><div className="dds-bar"><i style={{ width: `${((qi + 1) / QUESTIONS.length) * 100}%` }} /></div></div>
-              <SurveyQuestion key={QUESTIONS[qi].id} no={qi + 1} q={QUESTIONS[qi]} value={s.answers[QUESTIONS[qi].id]}
-                onChange={(v) => { setS((x) => ({ ...x, answers: { ...x.answers, [QUESTIONS[qi].id]: v } })); if (qi < QUESTIONS.length - 1) setTimeout(() => setQi((n) => Math.min(n + 1, QUESTIONS.length - 1)), 220) }} />
-              <div className="dds-btns dds-btns--flat">
-                <button type="button" className="dds-btn dds-btn--sec" disabled={qi === 0} onClick={() => setQi((n) => n - 1)}>이전</button>
-                {qi < QUESTIONS.length - 1
-                  ? <button type="button" className="dds-btn dds-btn--pri" disabled={!s.answers[QUESTIONS[qi].id]} onClick={() => setQi((n) => n + 1)}>다음</button>
-                  : <button type="button" className="dds-btn dds-btn--pri" disabled={!QUESTIONS.every((q) => s.answers[q.id])}
-                    onClick={async () => { await submitSurvey({ ...s.answers, stamps: count, festival }); setS((x) => ({ ...x, sent: true })) }}>제출</button>}
-              </div>
-            </>)}
-          </main>
-        </>)}
-
-        {admin && (
-          <section className="dds-body" aria-label="운영자">
-            <div className="dds-card"><h3>운영자</h3><p>이 기기에 쌓인 설문 {queueSize()}건</p>
-              <div className="dds-btns"><button type="button" className="dds-btn dds-btn--sec" onClick={() => { const b = new Blob(['\ufeff' + exportCsv()], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'mukho_survey.csv'; a.click() }}>CSV 내려받기</button></div>
-            </div>
-          </section>
-        )}
-        <p className="dds-foot" style={{ padding: '0 20px' }}>캐릭터 묵호갈매 제작 로캐모아, 문의 ekjjodia@naver.com</p>
-
-        <nav className="dds-tabs" aria-label="묵호 도장 여행">
-          {items.map(([id, label, Icon]) => (
-            <button key={id} type="button" aria-current={tab === id ? 'page' : undefined} onClick={() => go(id)}><Icon aria-hidden="true" />{label}</button>
-          ))}
-        </nav>
-        {toast && <div className="dds-toast" role="status">{toast}</div>}
+          </nav>
+        </div>
+        {toast && <div className="gx-toast" role="status">{toast}</div>}
       </div>
 
-      {sheet && (
-        <div className="dds-scrim" onClick={() => setSheet(null)}>
-          <div className="dds-sheet" role="dialog" aria-modal="true" aria-label={`${sheet.name} 도장`} onClick={(e) => e.stopPropagation()}>
-            <div className="dds-grab" />
-            <div className="dds-who"><Face src={sheet.art} /><div><b>{sheet.name}</b><span>{s.got[sheet.id] ? `${hhmm(s.got[sheet.id])} 도장 받음` : sheet.stamp}</span></div></div>
-            <img className="dds-photo" style={{ margin: 0 }} src={sheet.img} alt={sheet.name} />
-            <div className="dds-card" style={{ padding: '4px 16px 16px' }}><Kv rows={[['찾는 곳', sheet.find], ['운영 시간', sheet.hours]]} /></div>
-            <div className="dds-btns dds-btns--flat">
-              {s.got[sheet.id]
-                ? <button type="button" className="dds-btn dds-btn--sec" onClick={() => setSheet(null)}>닫기</button>
-                : <><a className="dds-btn dds-btn--sec" href={route(sheet)} target="_blank" rel="noreferrer">길찾기</a><button type="button" className="dds-btn dds-btn--pri" onClick={() => take(sheet)}>도장 받기</button></>}
-            </div>
-          </div>
+      {drawer && (
+        <div className="gx-scrim" onClick={() => setDrawer(false)}>
+          <aside className="gx-drawer" onClick={(e) => e.stopPropagation()} aria-label="메뉴">
+            <h2>동해사이</h2>
+            <p className="gx-sec">탭</p>
+            {items.map(([id, label, Icon]) => <button key={id} type="button" aria-current={cur === id ? 'page' : undefined} onClick={() => go(id)}><Icon aria-hidden="true" />{label}</button>)}
+            <p className="gx-drawer__note">{festival ? '무릉제 기간 도장이 열려 있어요.' : '묵호 도장 여행 시범 운영'}</p>
+          </aside>
         </div>
       )}
 
-      {claim && (
-        <div className="dds-scrim" onClick={() => setClaim(false)}>
-          <div className="dds-sheet" role="dialog" aria-modal="true" aria-label="보상 받기" onClick={(e) => e.stopPropagation()}>
-            <div className="dds-grab" />
-            <div className="dds-who"><Face /><div><b>도장을 스티커로 바꿀까요</b><span>바꾸면 되돌릴 수 없어요</span></div></div>
-            <div className="dds-card"><h3>묵호갈매 스티커</h3><Kv rows={[['수령 자리', '스카이밸리 매표소 앞'], ['운영 시간', '시범 운영일 13:00~18:00'], ['바꾸는 도장', '도장 판 전체']]} /></div>
-            <div className="dds-btns dds-btns--flat">
-              <button type="button" className="dds-btn dds-btn--sec" onClick={() => setClaim(false)}>나중에</button>
-              <button type="button" className="dds-btn dds-btn--pri" onClick={() => { setS((x) => ({ ...x, claimed: Date.now() })); setClaim(false) }}>바꾸기</button>
+      {sheet && (
+        <div className="gx-scrim gx-scrim--sheet" onClick={() => setSheet(null)}>
+          <div className="gx-sheet" role="dialog" aria-modal="true" aria-label={`${sheet.p.name} 도장`} onClick={(e) => e.stopPropagation()}>
+            <div className="gx-grab" />
+            <button type="button" className="gx-glass gx-circle gx-close" aria-label="닫기" onClick={() => setSheet(null)}><X /></button>
+            <div className={`gx-stampbig${s.got[sheet.p.id] ? ' gx-stampbig--on' : ''}${sheet.done ? ' gx-stampbig--new' : ''}`} style={{ '--c': sheet.p.color }}><img src={sheet.p.art} alt="" /></div>
+            <h2>{sheet.done ? `${short(sheet.p.name)} 도장을 찍었어요` : sheet.p.name}</h2>
+            <p className="gx-sheet__sub">{sheet.done ? `${count}/${places.length}, 이 휴대폰에 저장했어요` : s.got[sheet.p.id] ? `${hhmm(s.got[sheet.p.id])} 도장 받음` : sheet.p.stamp}</p>
+            {!sheet.done && <Rows rows={[['찾는 곳', sheet.p.find], ['운영 시간', sheet.p.hours]]} />}
+            {sheet.done && next && <Rows rows={[['다음 도장', next.name], ['걷는 시간', fromHere(next)]]} />}
+            <div className="gx-pair">
+              {sheet.done
+                ? (next ? <><button type="button" className="gx-btn gx-btn--glass" onClick={() => setSheet(null)}>닫기</button><button type="button" className="gx-btn" onClick={() => setSheet({ p: next })}>다음 장소</button></> : <button type="button" className="gx-btn gx-btn--full" onClick={() => { setSheet(null); go('me') }}>완주 기록 보기</button>)
+                : s.got[sheet.p.id]
+                  ? <button type="button" className="gx-btn gx-btn--glass gx-btn--full" onClick={() => setSheet(null)}>닫기</button>
+                  : <><a className="gx-btn gx-btn--glass" href={kakao(sheet.p)} target="_blank" rel="noreferrer">길찾기</a><button type="button" className="gx-btn" onClick={() => take(sheet.p)}>도장 받기</button></>}
             </div>
           </div>
         </div>
