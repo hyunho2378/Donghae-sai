@@ -370,3 +370,22 @@ Tailwind 기본 스페이싱 사용 + 추가 토큰
 - [ ] Light weight 남발 없음 (메타 영역 한정)
 - [ ] 정의된 색상 토큰 외 hex 직접 입력 없음
 - [ ] 정의된 폰트 스케일 외 임의 크기 없음
+---
+
+# 묵호 화면(/mukho) 토큰과 규칙
+
+위 고운고성 값과 별개. `client/src/styles/mukho-ios.css`의 `.gx` 변수 1벌만 쓴다.
+
+| 종류 | 값 |
+|---|---|
+| 색 | --bg #121214, --bg2 #1E1E22, --bg3 #2A2A2F, --ink #FFF, --ink2 #D1D1D6, --ink3 #A1A1A8, --sea #1C3F95, --sun #F0D368, --red #DE3131, --link/--focus #7FB2FF |
+| 글자 | --fs-12, 13, 15, 17, 20, 22, 28, 36 |
+| 간격 | --sp-1 4, 2 8, 3 12, 4 16, 5 20, 6 24, 8 32, 12 48 |
+| 반경 | --r-12, 16, 20, 24, full |
+| 전환 | --t-fast 150ms, --t 220ms, --t-slow 280ms, --ease cubic-bezier(.2,.8,.2,1) |
+| 부품 | Rows, Bubble, Picks, Options, PlaceCard(`features/mukho/parts.jsx`), MukhoMap |
+
+- 레이아웃: 1024px 미만은 앱 모양(아래 탭), 이상은 사이드 272(1279 이하 선택 패널 시 220), 대화 816, 옆 패널 400.
+- 줄바꿈: word-break keep-all, 제목과 본문 text-wrap balance. 마지막 줄 1단어 0건.
+- 사진: 첫 화면과 답 카드는 원본 비율.
+- 상태: hover, pressed(scale .97), focus-visible 2px. prefers-reduced-motion에서 전환 제거.

@@ -1,0 +1,107 @@
+/* 데스크톱 웹(1024px 이상). 기준: ChatGPT 입력창 768x52 r26, Gemini 사이드바 288과 인사 36px, Meta AI 입력창 768 r32 (2026. 12. 22. 1440폭 실측) */
+.gx-cols { display: contents; }
+.gx-place__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; }
+.gx-place__foot .gx-mini { margin-top: var(--sp-3); }
+
+@media (min-width: 1024px) {
+  .gx { display: grid; grid-template-columns: 272px minmax(0, 1fr); align-items: start; font-size: var(--fs-15); line-height: 24px; }
+  .gx--panel { grid-template-columns: 272px minmax(0, 1fr) 400px; }
+  .gx-side { position: sticky; top: 0; height: 100dvh; display: flex; flex-direction: column; gap: var(--sp-4); padding: var(--sp-5) var(--sp-3); background: var(--bg2); }
+  .gx-side h2 { font-size: var(--fs-20); line-height: 28px; font-weight: 700; padding: 0 var(--sp-3); }
+  .gx-side nav { display: grid; gap: var(--sp-1); }
+  .gx-side nav button { height: 44px; display: flex; align-items: center; gap: var(--sp-3); padding: 0 var(--sp-3); border-radius: var(--r-12); text-align: left; }
+  .gx-side nav button:hover { background: var(--glass); }
+  .gx-side nav button[aria-current="page"] { background: var(--bg3); font-weight: 600; }
+  .gx-side__me { margin-top: auto; display: grid; grid-template-columns: 32px 1fr 40px; gap: 10px; align-items: center; padding: 0 var(--sp-2); }
+  .gx-side__me b { display: block; font-size: var(--fs-13); line-height: 20px; }
+  .gx-side__me small { display: block; font-size: var(--fs-12); line-height: 16px; color: var(--ink2); }
+  .gx-app { max-width: none; width: 100%; box-shadow: none; display: flex; flex-direction: column; }
+  .gx-top, .gx-tabs { display: none; }
+  .gx-main { width: 100%; max-width: 816px; margin: 0 auto; padding: var(--sp-8) var(--sp-6) var(--sp-12); flex: 1; }
+  .gx-main--ask { padding-bottom: 120px; }
+  .gx-main--today, .gx-main--map { max-width: 1128px; }
+  .gx-title { font-size: var(--fs-28); line-height: 36px; margin: 0 0 var(--sp-6); }
+  .gx-b { max-width: 640px; }
+  .gx-cols { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: var(--sp-12); align-items: start; }
+  .gx-cols .gx-chips { margin: 0; padding: 0; }
+  .gx-cols > div:last-child > .gx-sec { margin-top: 0; }
+  .gx-cols--map { grid-template-columns: minmax(0, 1fr) 360px; gap: var(--sp-8); }
+  .gx-cols--map .gx-mapwrap { position: sticky; top: 32px; }
+  .gx-cols--map .gx-list > li { cursor: pointer; }
+  .gx-stamps { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); }
+  .gx-home { min-height: calc(100dvh - 200px); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: var(--sp-6); }
+  .gx-home .gx-ava { width: 88px; height: 88px; }
+  .gx-home h1 { font-size: var(--fs-36); line-height: 44px; font-weight: 600; text-align: center; }
+  .gx-home .gx-input { width: 100%; }
+  .gx-home .gx-opts { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
+  .gx-home .gx-opts button { width: auto; min-height: 40px; border-radius: var(--r-20); padding: 0 var(--sp-4); font-size: var(--fs-15); }
+  .gx-home .gx-opts span { display: none; }
+  .gx-dock { position: sticky; left: auto; transform: none; bottom: 0; max-width: 816px; margin: 0 auto; padding: 0 var(--sp-6) var(--sp-6); }
+  .gx-dock:not(:has(.gx-input)) { display: none; }
+  .gx-input { height: 56px; }
+  .gx-panel { position: sticky; top: 0; height: 100dvh; overflow-y: auto; background: var(--bg2); padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4); }
+  .gx-panel__head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); }
+  .gx-panel h2 { font-size: var(--fs-20); line-height: 28px; font-weight: 700; }
+  .gx-panel .lm-map { flex: none; box-shadow: none; border-radius: var(--r-16); }
+  .gx-panel .gx-pair { margin-top: 0; }
+  .gx-scrim--sheet { justify-content: flex-end; align-items: stretch; background: rgba(0,0,0,.4); }
+  .gx-scrim--sheet .gx-sheet { max-width: 400px; height: 100%; overflow-y: auto; border-radius: 0; align-content: start; padding-top: var(--sp-12); animation: gx-right 240ms ease; }
+  .gx-scrim--sheet .gx-grab { display: none; }
+  .gx-toast { bottom: 100px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .gx--panel { grid-template-columns: 220px minmax(0, 1fr) 340px; }
+  .gx-cols { grid-template-columns: minmax(0, 1fr); gap: var(--sp-8); }
+  .gx-cols--map { grid-template-columns: minmax(0, 1fr) 300px; }
+}
+@media (min-width: 1800px) { .gx-main--today, .gx-main--map { max-width: 1280px; } }
+@keyframes gx-right { from { transform: translateX(100%); } }
+
+/* 상호작용: hover, pressed, focus-visible, 전환, 탭 표시 이동 */
+.gx :is(button, a) { transition: background-color var(--t-fast) var(--ease), filter var(--t-fast) var(--ease), transform var(--t-fast) var(--ease), color var(--t-fast) var(--ease); }
+@media (hover: hover) { .gx :is(button:not(:disabled), a):hover { filter: brightness(1.14); } .gx :is(.gx-decide, .gx-send, .gx-b--me):hover { filter: brightness(.92); } .gx-list > li[role="button"]:hover { background: var(--glass); } }
+.gx :is(button:not(:disabled), a):active { transform: scale(.97); }
+.gx :is(button, a, input, [role="button"]):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.gx .gx-input:focus-within { box-shadow: inset 0 0 0 1.5px var(--focus), var(--shadow); }
+.gx-input input:focus-visible { outline: none; }
+.gx-tabs { position: relative; }
+.gx-tabs::before { content: ''; position: absolute; top: 6px; bottom: 6px; left: 6px; width: calc((100% - 12px) / 5); border-radius: var(--r-full); background: var(--glass-on); transform: translateX(calc(var(--i) * 100%)); transition: transform var(--t-slow) var(--ease); }
+.gx-tabs button { position: relative; }
+.gx-tabs button[aria-current="page"] { background: none; }
+.gx-main { animation: gx-in var(--t) var(--ease); }
+.gx-chat > *, .gx-turn > *, .gx-home > * { animation: gx-in var(--t-slow) var(--ease); }
+@keyframes gx-in { from { opacity: 0; transform: translateY(8px); } }
+.gx-bar i { transition: width var(--t-slow) var(--ease); }
+
+/* 첫 화면 사진 줄: 원본 비율 그대로, 같은 높이 */
+.gx-shots { display: flex; gap: var(--sp-3); width: 100%; margin-top: var(--sp-6); align-items: flex-start; }
+.gx-shots li { min-width: 0; flex: var(--ratio) 1 0; }
+.gx-shots button { display: grid; gap: var(--sp-1); width: 100%; text-align: left; }
+.gx-shots img { display: block; width: 100%; height: auto; border-radius: var(--r-16); }
+.gx-shots b { font-size: var(--fs-15); line-height: 20px; font-weight: 600; margin-top: var(--sp-1); }
+.gx-shots small { font-size: var(--fs-13); line-height: 18px; color: var(--ink3); }
+
+@media (min-width: 1024px) {
+  .gx-home { padding: var(--sp-6) 0; }
+  .gx-chat .gx-opts { display: flex; flex-wrap: wrap; }
+  .gx-chat .gx-opts button { width: auto; min-height: 40px; border-radius: var(--r-full); }
+  .gx-chat .gx-opts span { display: none; }
+  .gx-side nav { position: relative; }
+  .gx-side nav::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 44px; border-radius: var(--r-12); background: var(--bg3); transform: translateY(calc(var(--i) * 48px)); transition: transform var(--t-slow) var(--ease); }
+  .gx-side nav button { position: relative; }
+  .gx-side nav button[aria-current="page"] { background: none; }
+  .gx-panel { animation: gx-right var(--t-slow) var(--ease); }
+}
+@media (prefers-reduced-motion: reduce) { .gx *, .gx *::before { animation: none !important; transition: none !important; } }
+.gx .lm-q legend { text-wrap: balance; width: 100%; }
+@media (max-width: 1023px) {
+  .gx-shots { overflow-x: auto; margin: var(--sp-3) calc(var(--sp-5) * -1) 0; padding: 0 var(--sp-5); width: auto; scrollbar-width: none; min-width: 0; }
+  .gx-shots li { flex: none; }
+  .gx-shots img { height: 88px; width: calc(88px * var(--ratio)); }
+  .gx-chat .gx-opts { gap: var(--sp-1); }
+  .gx-chat .gx-opts button { min-height: 44px; }
+}
+.gx-chat { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 360px) { .gx-place__body { grid-template-columns: minmax(0, 1fr); } }
+@media (min-width: 1280px) { .gx-chat .gx-b:has(.gx-opts) { max-width: 100%; } }
+.gx { overflow-x: clip; }
