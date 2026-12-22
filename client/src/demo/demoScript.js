@@ -182,12 +182,11 @@ export async function runDemo({ kit, navigate, cap, auth, count }) {
     cap('STEP 01', '패스 구매')
     const buys = $$('main a').filter((a) => kit.norm(a.textContent) === '구매하기')
     await click(buys[1] || buys[0])
-    const id = await waitFor(() => $('input[placeholder="아이디"]'), 8000)
+    const id = await waitFor(() => $('input[placeholder="이름"]'), 8000)
     if (id) {
-      cap('STEP 01', '로그인 후 구매')
+      cap('STEP 01', '이름 적고 구매')
       await sleep(900)
       await typeInto(id, '여행자')
-      await typeInto($('input[placeholder="비밀번호"]'), '1234', 90)
       await click($('button[type="submit"]'))
     }
     await waitFor(() => $('button[aria-pressed]'), 8000)
@@ -201,7 +200,7 @@ export async function runDemo({ kit, navigate, cap, auth, count }) {
     await sleep(500)
     await click($('[role="checkbox"]'))
     await sleep(500)
-    const payBtn = await waitFor(() => $$('button').find((b) => b.textContent.includes('결제하기') && !b.disabled), 4000)
+    const payBtn = await waitFor(() => $$('button').find((b) => b.textContent.includes("체험 결제") && !b.disabled), 4000)
     await click(payBtn)
     await atPath('/checkout/complete')
     cap('STEP 01', '구매 완료')

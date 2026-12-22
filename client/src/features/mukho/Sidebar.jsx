@@ -1,5 +1,4 @@
 import { NewChat, SideToggle, Today, Stamp, MapPin, Trash } from './icons'
-import { ART } from './data'
 
 const NAV = [['today', '오늘의 묵호', Today], ['stamp', '도장', Stamp], ['map', '지도', MapPin]]
 
@@ -23,7 +22,7 @@ export default function Sidebar({ tab, chat, count, total, slim, onToggle, onNew
             </li>))}</ul></>}
       </div>
       <button type="button" className="gx-nav__me" aria-label="내 여행" aria-current={tab === 'me' || tab === 'survey' ? 'page' : undefined} onClick={() => onGo('me')}>
-        <img src={ART} alt="" /><span><b>내 여행</b><small>도장 {count}/{total}</small></span>
+        <svg className="gx-ring" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" /><circle cx="16" cy="16" r="13" pathLength="100" strokeDasharray={`${(count / total) * 100} 100`} opacity={count ? 1 : 0} /><path d="M14.4 14.6 13.6 21.4h4.8l-.8-6.8zM14.2 14.6v-2l1.8-1.9 1.8 1.9v2" /></svg><span><b>내 여행</b><small>도장 {count}/{total}</small></span>
       </button>
     </div>
   )

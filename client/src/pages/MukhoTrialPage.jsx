@@ -9,7 +9,7 @@ import Composer from '../features/mukho/Composer'
 import Conversation from '../features/mukho/Conversation'
 import useMukhoChat from '../features/mukho/useMukhoChat'
 import { Rows } from '../features/mukho/parts'
-import { NewChat, Menu, Share, Plus, Chevron, Close, Clock, Survey, Save } from '../features/mukho/icons'
+import { NewChat, Menu, Share, Plus, Chevron, Close, Clock, Survey, Save, Trash } from '../features/mukho/icons'
 import useMedia from '../features/mukho/useMedia'
 import '../styles/mukho-ios.css'
 import '../styles/mukho-web.css'
@@ -195,7 +195,7 @@ export default function MukhoTrialPage() {
           {tab === 'me' && (<>
             <h1 className="gx-title">내 여행</h1>
             <section className={`gx-group gx-done${all ? ' gx-done--all' : ''}`}>
-              <img src={all ? '/images/character/galmae-v3.png' : ART} alt="" />
+              <img src={all ? '/images/character/galmae-v1.png' : ART} alt="" />
               <div><h3>{all ? '묵호 도장 여행 완주' : '묵호 도장 여행 중'}</h3><p>{all ? `${short(places[0].name)}에서 ${short(places[places.length - 1].name)}까지` : `다음 도장 ${short(next.name)}`}</p></div>
             </section>
             <section className="gx-group">
@@ -205,9 +205,10 @@ export default function MukhoTrialPage() {
             <ul className="gx-group gx-menu">
               <li><button type="button" onClick={() => go('survey')}><span className="gx-sq" style={{ '--c': '#1C3F95' }}><Survey /></span>{s.sent ? '설문 완료' : '묵호 도장 여행 설문'}<Chevron /></button></li>
               <li><button type="button" onClick={shareTrip}><span className="gx-sq" style={{ '--c': '#DE3131' }}><Share /></span>{shared ? '기록을 복사했어요' : '여행 기록 공유'}<Chevron /></button></li>
+              {!!chat.threads.length && <li><button type="button" onClick={() => { if (window.confirm('이 기기에 남은 대화를 모두 지울까요?')) { chat.clear(); setToast('대화를 모두 지웠어요') } }}><span className="gx-sq" style={{ '--c': '#4A4A55' }}><Trash /></span>대화 모두 지우기<Chevron /></button></li>}
               {admin && <li><button type="button" onClick={() => { const b = new Blob(['\ufeff' + exportCsv()], { type: 'text/csv' }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'mukho_survey.csv'; a.click() }}><span className="gx-sq" style={{ '--c': '#0A7A5A' }}><Save /></span>운영자 설문 내려받기 {queueSize()}건<Chevron /></button></li>}
             </ul>
-            <p className="gx-foot">묵호갈매 제작 로캐모아<br />문의 ekjjodia@naver.com</p>
+            <p className="gx-foot">대화는 이 기기에만 30일 동안 남아요.<br />묵호갈매 제작 로캐모아<br />문의 ekjjodia@naver.com</p>
           </>)}
 
           {tab === 'survey' && (<>

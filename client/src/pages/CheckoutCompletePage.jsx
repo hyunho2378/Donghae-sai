@@ -1,19 +1,14 @@
-import { useSearchParams, Link, useNavigate } from 'react-router-dom'
+import { useLocation, Navigate, Link, useNavigate } from 'react-router-dom'
 import { Helmet } from 'react-helmet-async'
 import { CheckCircle } from 'lucide-react'
 import { formatPrice } from '../lib/format'
 
 export default function CheckoutCompletePage() {
-  const [params] = useSearchParams()
+  // 주소창 값으로 구매 화면을 꾸밀 수 없게 앞 화면에서 넘긴 값만 쓴다
+  const { state } = useLocation()
   const navigate = useNavigate()
-
-  const orderId = params.get('orderId') || ''
-  const name = params.get('name') || ''
-  const type = params.get('type') || 'stay'
-  const checkin = params.get('checkin') || ''
-  const checkout = params.get('checkout') || ''
-  const guests = Number(params.get('guests')) || 1
-  const price = Number(params.get('price')) || 0
+  if (!state?.orderId) return <Navigate to="/membership" replace />
+  const { orderId, name, type, checkin, checkout, guests, price } = state
   const isPass = type === 'pass'
 
   return (
@@ -27,7 +22,7 @@ export default function CheckoutCompletePage() {
       <div className="text-center">
         <CheckCircle size={48} className="text-primary mx-auto mb-6" />
         <h1 className="type-page-title text-text-pri">
-          {isPass ? '패스 구매가 완료되었습니다' : '예약이 완료되었습니다'}
+          {isPass ? '체험 구매를 마쳤어요' : '체험 예약을 마쳤어요'}
         </h1>
         <p className="mt-3 font-pretendard font-normal text-[15px] text-text-sec text-pretty">
           {isPass ? '가게에 붙은 NFC 스티커에 휴대폰을 대면 바로 쓸 수 있어요' : '동해에서 만나요'}

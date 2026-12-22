@@ -10,7 +10,7 @@ router.get('/reservations', requireOperator, async (req, res) => {
     const rows = await db.select().from(schema.reservations)
     res.json(rows)
   } catch (e) {
-    res.status(500).json({ error: e.message })
+    console.error(JSON.stringify({ at: 'db', name: e.name })); res.status(500).json({ error: 'internal' })
   }
 })
 
@@ -37,7 +37,7 @@ router.get('/summary', requireOperator, async (req, res) => {
       reservationCount: reservationCount.rows?.[0]?.cnt ?? reservationCount[0]?.cnt ?? 0
     })
   } catch (e) {
-    res.status(500).json({ error: e.message })
+    console.error(JSON.stringify({ at: 'db', name: e.name })); res.status(500).json({ error: 'internal' })
   }
 })
 

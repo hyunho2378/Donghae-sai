@@ -15,9 +15,10 @@ export default function Composer({ busy, onSend, onStop, near, onLocate, onClear
   const submit = (e) => { e?.preventDefault(); if (busy || !v.trim()) return; onSend(v); setV('') }
   const pick = (f) => () => { setMenu(false); f() }
   return (
+    <>
     <form className="gx-compose" onSubmit={submit}>
       {near && <span className="gx-near"><Locate />{near} 근처<button type="button" aria-label="위치 빼기" onClick={onClearNear}><Close /></button></span>}
-      <textarea ref={area} rows={1} value={v} placeholder="무엇이든 물어보세요" aria-label="메시지" onChange={(e) => setV(e.target.value)}
+      <textarea ref={area} rows={1} value={v} maxLength={500} placeholder="무엇이든 물어보세요" aria-label="메시지" onChange={(e) => setV(e.target.value)}
         onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) submit(e) }} />
       <div className="gx-compose__add" ref={box}>
         <button type="button" className="gx-ib" aria-label="추가" aria-expanded={menu} onClick={() => setMenu(!menu)}><Plus /></button>
@@ -33,5 +34,7 @@ export default function Composer({ busy, onSend, onStop, near, onLocate, onClear
         ? <button type="button" className="gx-send" aria-label="답변 중지" onClick={onStop}><Stop /></button>
         : <button type="submit" className="gx-send" aria-label="보내기" disabled={!v.trim()}><Send /></button>}
     </form>
+    <p className="gx-note">AI가 답해요. 시간과 요금은 가기 전에 확인해 주세요.</p>
+    </>
   )
 }

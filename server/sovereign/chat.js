@@ -1,121 +1,47 @@
 import { Router } from 'express'
-import {
-  searchKnowledge,
-  buildSystemPrompt,
-  buildRetrievalQuery,
-  findMentionedSources
-} from './rag.mjs'
-import { createByteFallbackAssembler } from './byteFallback.mjs'
+import { z } from 'zod'
+import { answer } from './answer.mjs'
+import { LIMITS } from './safety.mjs'
+import { status } from './llm.mjs'
 
 const router = Router()
-const OLLAMA_URL = 'http://localhost:11434/api/chat'
-const MODEL = 'gemma4:e4b'
+const Body = z.object({
+  message: z.string().trim().min(1).max(LIMITS.message),
+  history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(4000) })).max(16).default([]),
+  scope: z.enum(['', 'mukho']).default('')
+})
+
+router.get('/health', (_req, res) => { const s = status(); res.status(s.ready ? 200 : 503).json({ ready: s.ready }) })
 
 router.post('/', async (req, res) => {
+  const body = Body.safeParse(req.body)
+  if (!body.success) return res.status(400).json({ error: 'bad_request', message: `질문은 1자에서 ${LIMITS.message}자까지 쓸 수 있어요.` })
+  const ctl = new AbortController()
+  res.on('close', () => ctl.abort()) // 창을 닫거나 중지를 누르면 모델도 멈춘다
+  const begun = Date.now()
+  let info = {}
+  const it = answer(body.data, ctl.signal)
+  const write = (e) => {
+    if (!res.headersSent) { res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8'); res.setHeader('Cache-Control', 'no-store'); res.setHeader('X-Accel-Buffering', 'no') }
+    res.write(JSON.stringify(e) + '\n')
+  }
   try {
-    const { message, history } = req.body
-    if (!message) return res.status(400).json({ error: 'message가 없다' })
-
-    // 최근 대화만 컨텍스트로 넘긴다. role/content 만 허용하고 최근 8개로 제한한다(토큰 방어)
-    const safeHistory = Array.isArray(history)
-      ? history
-          .filter((m) => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string' && m.content.trim())
-          .slice(-8)
-          .map((m) => ({ role: m.role, content: m.content }))
-      : []
-
-    // 지시어형 후속 질문이면 직전 문답도 RAG 검색에 반영한다.
-    const retrievalQuery = buildRetrievalQuery(message, safeHistory)
-    const hits = searchKnowledge(retrievalQuery, retrievalQuery === message ? 3 : 8)
-    const systemPrompt = buildSystemPrompt(hits, safeHistory.length > 0, message)
-
-    const ollamaRes = await fetch(OLLAMA_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        model: MODEL,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          ...safeHistory,
-          { role: 'user', content: message }
-        ],
-        stream: true,
-        think: false,
-        keep_alive: "30m"
-      })
-    })
-
-    if (!ollamaRes.ok || !ollamaRes.body) {
-      const text = await ollamaRes.text().catch(() => '')
-      return res.status(502).json({ error: 'Ollama 호출 실패', detail: text })
+    let held = null // 첫 글자가 나오기 전에 모델이 죽으면 오류 번호로 알릴 수 있게 잠깐 쥐고 있는다
+    for (;;) {
+      const { done, value } = await it.next()
+      if (done) { info = value || {}; break }
+      if (value.type === 'meta') { held = value; continue }
+      if (held) { write(held); held = null }
+      write(value)
     }
-
-    // 줄 단위 JSON 스트림으로 응답한다
-    res.setHeader('Content-Type', 'application/x-ndjson; charset=utf-8')
-    res.setHeader('Cache-Control', 'no-cache')
-
-    const reader = ollamaRes.body.getReader()
-    const decoder = new TextDecoder()
-    let buffer = ''
-
-    const assembler = createByteFallbackAssembler()
-    let answer = ''
-    const writeToken = (t) => {
-      if (!t) return
-      answer += t
-      res.write(JSON.stringify({ type: 'token', token: t }) + '\n')
-    }
-    let sentDone = false
-
-    const finishAnswer = () => {
-      if (sentDone) return
-      writeToken(assembler.finish())
-      const finalSources = findMentionedSources(answer, hits)
-      res.write(JSON.stringify({
-        type: 'sources',
-        sources: finalSources.map((h) => h.id),
-        links: Object.fromEntries(finalSources.map((h) => [h.id, h.link]))
-      }) + '\n')
-      res.write(JSON.stringify({ type: 'done' }) + '\n')
-      sentDone = true
-    }
-
-    const processLine = (line) => {
-      const trimmed = line.trim()
-      if (!trimmed) return
-      try {
-        const parsed = JSON.parse(trimmed)
-        const chunk = parsed.message?.content
-        if (chunk) writeToken(assembler.push(chunk))
-        if (parsed.done) finishAnswer()
-      } catch {
-        // 완결됐지만 잘못된 NDJSON 한 줄은 다음 응답을 막지 않고 건너뛴다
-      }
-    }
-
-    while (true) {
-      const { done, value } = await reader.read()
-      if (done) break
-      buffer += decoder.decode(value, { stream: true })
-
-      // Ollama는 줄 단위 JSON을 흘린다. 완결된 줄만 처리한다
-      const lines = buffer.split('\n')
-      buffer = lines.pop()
-
-      for (const line of lines) processLine(line)
-    }
-
-    // TextDecoder 내부에 남은 UTF-8과 개행 없는 마지막 NDJSON 줄까지 EOF에서 처리한다.
-    buffer += decoder.decode()
-    if (buffer.trim()) processLine(buffer)
-    finishAnswer()
-    res.end()
+    write({ type: 'done' }); res.end()
   } catch (e) {
-    if (!res.headersSent) {
-      res.status(500).json({ error: e.message })
-    } else {
-      res.end()
-    }
+    info = { route: 'error', error: e.code || 'internal' }
+    if (!res.headersSent && !ctl.signal.aborted) res.status(e.code === 'busy' ? 429 : 503).json({ error: e.code === 'busy' ? 'busy' : 'model_unavailable' })
+    else if (!res.writableEnded) { try { write({ type: 'error', error: 'interrupted' }) } catch { /* 이미 끊긴 연결 */ } res.end() }
+  } finally {
+    // 질문과 답변의 글은 남기지 않는다. 길이와 갈래와 걸러낸 횟수만 남긴다
+    console.log(JSON.stringify({ at: 'chat', id: req.id, route: info.route, kind: info.type, ms: Date.now() - begun, q: body.data.message.length, a: info.answer?.length, cards: info.hits?.map((h) => h.id), dropped: info.dropped?.map((d) => d.split(' ')[0]), pii: info.pii?.length || undefined, error: info.error }))
   }
 })
 

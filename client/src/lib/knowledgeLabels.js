@@ -2,33 +2,15 @@ import staysData from '../data/stays.json'
 import packagesData from '../data/packages.json'
 import storiesData from '../data/stories.json'
 
-// 자료집 항목 id를 화면에 보일 이름으로 옮긴다. donghae-knowledge.json 내용 기준
+// 자료집 항목 id를 화면에 보일 이름으로 옮긴다. server/sovereign/cards.json 기준
 // useSovereignChat.js(서버 스트리밍 경로)와 localAnswer.js(로컬 폴백 경로)가 함께 쓴다.
 // 순환 참조를 피하려고 이 파일에 라벨과 조사 교정 로직을 모아 둔다
 const SOURCE_LABELS = {
-  muleung: '무릉별유천지',
-  byeolnuri: '별누리천문대',
-  haeparang: '해파랑길 33코스',
-  mukho: '묵호 권역',
-  positioning: '동해 포지셔닝',
-  'pass-1day': '동해사이 1일권',
-  'pass-2day': '동해사이 2일권',
-  'pass-3day': '동해사이 3일권',
-  'pass-family': '가족 패스 발급',
-  'pass-how': '패스 구매와 사용',
-  'course-2030-walk-mukho': '2030 뚜벅이 묵호 코스',
-  'course-2030-walk-cheonok': '2030 뚜벅이 도심 코스',
-  'course-2030-car-active': '2030 자차 액티비티 코스',
-  'course-2030-car-muleung': '2030 자차 무릉 코스',
-  'course-4050-walk-slow': '4050 뚜벅이 천천히 코스',
-  'course-4050-walk-beach': '4050 뚜벅이 바다 코스',
-  'course-4050-car-heal': '4050 자차 무릉 휴식 코스',
-  'course-4050-car-round': '4050 자차 절경 코스',
-  'food-mukho': '묵호 맛집 후보',
-  'food-cheonok-hanseom': '천곡과 한섬 맛집 후보',
-  'food-mangsang': '망상 맛집 후보',
-  'food-chuam': '추암 맛집 후보',
-  'food-muleung': '무릉 맛집 후보'
+  muleung: '무릉별유천지', byeolnuri: '별누리천문대', haeparang: '해파랑길 33코스', mukho: '묵호 소개',
+  'pass-1day': '동해사이 1일권', 'pass-2day': '동해사이 2일권', 'pass-3day': '동해사이 3일권', 'pass-family': '가족 패스 발급', 'pass-how': '패스 구매와 사용',
+  'course-2030-walk-mukho': '걸어서 도는 묵호 코스', 'course-2030-walk-cheonok': '걸어서 도는 도심 코스', 'course-2030-car-active': '차로 도는 바다 체험 코스', 'course-2030-car-muleung': '차로 도는 무릉 추암 코스',
+  'course-4050-walk-slow': '천천히 걷는 동해 코스', 'course-4050-walk-beach': '망상과 묵호 바다 코스', 'course-4050-car-heal': '무릉에서 쉬는 코스', 'course-4050-car-round': '동해 한 바퀴 코스',
+  'food-mukho': '묵호 식당 모음', 'food-cheonok-hanseom': '천곡과 한섬 식당 모음', 'food-mangsang': '망상 식당 모음', 'food-chuam': '추암 식당 모음', 'food-muleung': '무릉 식당 모음'
 }
 
 // 자료집이 늘어날 때마다 라벨을 손으로 유지할 수 없다. 화면 데이터에서 직접 뽑는다
@@ -61,7 +43,7 @@ export function resolveSources(sources = [], links = {}) {
       if (t) return { id, name: t.title, image: t.cover_image || null, desc: (t.subtitle || '').toString().replace(/\n/g, ' '), route, kind: '스토리' }
     }
     if (route?.startsWith('/membership') || route?.startsWith('/pass')) {
-      return { id, name, image: null, desc: '동해사이 패스로 제휴처 할인과 스탬프를 이용해요', route: '/membership', kind: '패스' }
+      return { id, name, image: null, desc: '동해사이 패스로 스탬프와 코스 추천을 이용해요', route: '/membership', kind: '패스' }
     }
     return null // 라우트 없는 항목은 카드로 못 만든다
   }).filter(Boolean).filter((c) => {

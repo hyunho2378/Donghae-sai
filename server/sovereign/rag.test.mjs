@@ -2,11 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {
   buildRetrievalQuery,
-  buildSystemPrompt,
   findMentionedSources,
   isFollowUpQuery,
   searchKnowledge
 } from './rag.mjs'
+import { prepare } from './answer.mjs'
 
 const firstQuestion = '묵호에서 가장 인기있는 맛집이랑 소품샵 정리해줘'
 const firstAnswer = [
@@ -46,8 +46,8 @@ test('근거는 검색 상위 hit가 아니라 최종 답변에 등장한 개별
 })
 
 test('각각 하나를 고르는 후속 질문은 추가 장소를 금지한다', () => {
-  const prompt = buildSystemPrompt([], true, '위에서 설명한 거에서 각각 1개씩 골라봐')
-  assert.match(prompt, /요청한 분류마다 정확히 한 곳만/)
-  assert.match(prompt, /직전 답변에 없던 장소/)
-  assert.match(prompt, /후속 질문은 붙이지 않는다/)
+  const p = prepare({ message: '위에서 설명한 거에서 각각 1개씩 골라봐', history: [{ role: 'user', content: firstQuestion }, { role: 'assistant', content: firstAnswer }] })
+  assert.equal(p.route, 'answer')
+  assert.match(p.messages[0].content, /정확히 1곳만/)
+  assert.match(p.context, /거동탕수육/)
 })

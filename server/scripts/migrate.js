@@ -1,4 +1,8 @@
 import 'dotenv/config'
+
+// 표를 지우는 작업이라 DB 이름을 직접 적어야 돈다: CONFIRM_DB=<호스트 이름> npm run db:migrate
+const host = new URL(process.env.DATABASE_URL || 'postgres://x').host
+if (process.env.CONFIRM_DB !== host) { console.error(`표가 지워지는 작업입니다. CONFIRM_DB 에 ${host} 를 적어야 실행됩니다`); process.exit(1) }
 import { neon } from '@neondatabase/serverless'
 
 const sql = neon(process.env.DATABASE_URL)

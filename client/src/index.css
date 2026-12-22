@@ -150,3 +150,11 @@
 /* 자동 시연(?demo=1) 전용. 화면 녹화에 실제 마우스 커서가 섞이지 않게 숨긴다 */
 html.dhs-demo, html.dhs-demo * { cursor: none !important; }
 @keyframes dhsCap { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+/* 스크립트가 켜지기 전의 정적 글. 켜지면 바로 사라지고, 2초 넘게 걸리거나 스크립트가 없을 때만 보인다 */
+.pre { max-width: 720px; margin: 0 auto; padding: 48px 20px; line-height: 1.6; word-break: keep-all; visibility: hidden; animation: pre-in 0s 2s forwards; }
+.pre h1 { font-size: 28px; font-weight: 700; margin-bottom: 16px; }
+.pre h2 { font-size: 18px; font-weight: 700; margin: 24px 0 8px; }
+.pre li { margin: 8px 0; }
+.pre a { text-decoration: underline; }
+@keyframes pre-in { to { visibility: visible; } }

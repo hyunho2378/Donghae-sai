@@ -8,7 +8,7 @@ import { formatPrice, calcNights } from '../lib/format'
 
 // 동해사이 패스 3종. 자료집 확정 가격
 const PASSES = [
-  { key: '1day', name: '1일권', price: 5000, desc: '하루 동안 제휴처 할인과 스탬프를 이용해요.' },
+  { key: '1day', name: '1일권', price: 5000, desc: '하루 동안 도장과 코스 추천을 이용해요.' },
   { key: '2day', name: '2일권', price: 8000, desc: '저녁부터 다음 날 아침까지 이틀을 이어 가요.' },
   { key: '3day', name: '3일권', price: 10000, desc: '사흘 동안 동해 권역을 고루 둘러봐요.' }
 ]
@@ -17,15 +17,13 @@ const PASSES = [
 const PAY_METHODS = [
   { key: 'applepay', label: '애플페이', logoSize: 'h-12 md:h-14' },
   { key: 'alipay', label: '알리페이', logoSize: 'h-16 md:h-[72px]' },
-  { key: 'visa', label: '비자', card: true, logoSize: 'h-[52px] md:h-[60px]' },
-  { key: 'mastercard', label: '마스터카드', card: true, logoSize: 'h-14 md:h-16' },
+  { key: 'visa', label: '비자', logoSize: 'h-[52px] md:h-[60px]' },
+  { key: 'mastercard', label: '마스터카드', logoSize: 'h-14 md:h-16' },
   { key: 'paypal', label: '페이팔', logoSize: 'h-14 md:h-16' },
-  { key: 'amex', label: '아멕스', card: true, logoSize: 'h-[52px] md:h-[60px]' },
-  { key: 'jcb', label: 'JCB', card: true, logoSize: 'h-14 md:h-16' },
-  { key: 'unionpay', label: '유니온페이', card: true, logoSize: 'h-14 md:h-16' }
+  { key: 'amex', label: '아멕스', logoSize: 'h-[52px] md:h-[60px]' },
+  { key: 'jcb', label: 'JCB', logoSize: 'h-14 md:h-16' },
+  { key: 'unionpay', label: '유니온페이', logoSize: 'h-14 md:h-16' }
 ]
-
-const isCard = (key) => PAY_METHODS.find((m) => m.key === key)?.card
 
 function PayLogo({ pkey, label, sizeClass }) {
   const [err, setErr] = useState(false)
@@ -43,8 +41,6 @@ function mockGenOrderId() {
   const rand = Math.floor(Math.random() * 1e6).toString(36).toUpperCase().padStart(4, '0')
   return `DHS-${rand}`
 }
-
-const FIELD = 'w-full h-12 px-4 rounded-lg bg-bg-card font-pretendard text-[15px] text-text-pri placeholder:text-text-ter outline-none focus:ring-2 focus:ring-primary transition-shadow duration-150'
 
 export default function CheckoutPage() {
   const [params] = useSearchParams()
@@ -65,13 +61,11 @@ export default function CheckoutPage() {
   const [selectedPass, setSelectedPass] = useState('')
   const [payMethod, setPayMethod] = useState('')
   const [refundAgreed, setRefundAgreed] = useState(false)
-  const [card, setCard] = useState({ number: '', expiry: '', cvc: '', name: '' })
   const [processing, setProcessing] = useState(false)
 
   const pass = PASSES.find((p) => p.key === selectedPass)
   const total = pass?.price || 0
   const nights = calcNights(checkin, checkout)
-  const cardSelected = isCard(payMethod)
 
   const canPay = !!selectedPass && !!payMethod && refundAgreed
   const missing = !selectedPass ? '패스를 선택하세요'
@@ -79,14 +73,12 @@ export default function CheckoutPage() {
       : !refundAgreed ? '환불 규정에 동의하세요'
         : ''
 
-  const setCardField = (k) => (e) => setCard((c) => ({ ...c, [k]: e.target.value }))
-
   const onPay = () => {
     if (!canPay || processing) return
     setProcessing(true)
     const orderId = mockGenOrderId()
     setTimeout(() => {
-      navigate(`/checkout/complete?orderId=${orderId}&name=${encodeURIComponent(pass.name)}&type=pass&checkin=${checkin}&checkout=${checkout}&guests=${guests}&price=${total}`)
+      navigate('/checkout/complete', { state: { orderId, name: pass.name, type: 'pass', checkin, checkout, guests, price: total } })
     }, 700)
   }
 
@@ -174,19 +166,6 @@ export default function CheckoutPage() {
                 </button>
               ))}
             </div>
-
-            {/* 카드 계열 선택 시 카드 폼. 검증 없음 */}
-            {cardSelected && (
-              <div className="mt-5 space-y-3">
-                <input className={FIELD} placeholder="카드 번호" value={card.number} onChange={setCardField('number')} aria-label="카드 번호" />
-                <div className="grid grid-cols-2 gap-3">
-                  <input className={FIELD} placeholder="만료 (MM/YY)" value={card.expiry} onChange={setCardField('expiry')} aria-label="만료" />
-                  <input className={FIELD} placeholder="CVC" value={card.cvc} onChange={setCardField('cvc')} aria-label="CVC" />
-                </div>
-                <input className={FIELD} placeholder="카드 소유자 이름" value={card.name} onChange={setCardField('name')} aria-label="카드 소유자 이름" />
-              </div>
-            )}
-
           </section>
         </div>
 
@@ -210,7 +189,7 @@ export default function CheckoutPage() {
 
             <div className="rounded-xl bg-primary-soft px-4 py-3">
               <p className="font-pretendard font-medium text-[13px] text-primary-hover leading-relaxed">
-                패스 하나로 제휴처 할인과 스탬프를 함께 이용할 수 있어요
+                패스 하나로 도장과 코스 추천을 함께 이용할 수 있어요
               </p>
             </div>
 
@@ -256,7 +235,7 @@ export default function CheckoutPage() {
                            font-pretendard font-bold text-[16px] tabular-nums
                            hover:bg-black transition-colors duration-150
                            disabled:opacity-40 disabled:cursor-not-allowed">
-                {processing ? '처리 중…' : `${formatPrice(total)} 결제하기`}
+                {processing ? '처리 중…' : `${formatPrice(total)} 체험 결제`}
               </button>
               {!canPay && (
                 <p className="mt-2 font-pretendard font-normal text-[12px] text-text-meta text-center">

@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { stripEmoji } from '../lib/stripEmoji'
 import { sourceLabel, resolveSources, fixJosa } from '../lib/knowledgeLabels'
-import { buildLocalAnswer } from '../lib/localAnswer'
+import { API_URL } from '../lib/apiUrl'
+import { maskPII } from '@sai/safety.mjs'
+import { buildLocalAnswer, instant } from '../lib/localAnswer'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 // 원격 서버(Ollama)가 이 시간 안에 응답하지 않으면 로컬 폴백으로 넘어간다.
 // 배포된 사이트는 서버가 아예 없어 즉시 실패하고, 로컬에서 Ollama를 켜 두면 이 시간 안에 첫 응답이 온다
 const REMOTE_TIMEOUT_MS = 4000
@@ -57,6 +58,8 @@ export default function useSovereignChat(initialMessages = []) {
     setMessages((prev) => [...prev, { role: 'assistant', content: '', sources: [], links: {} }])
 
     try {
+      // 값이 정해진 질문은 화면 안에서 답한다. 질문이 기기 밖으로 나가지 않는다
+      if (!API_URL || instant(text, history)) throw new Error('local')
       const controller = new AbortController()
       const timeoutId = window.setTimeout(() => controller.abort(), REMOTE_TIMEOUT_MS)
       let res
@@ -64,7 +67,7 @@ export default function useSovereignChat(initialMessages = []) {
         res = await fetch(`${API_URL}/api/sovereign/chat`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: text, history }),
+          body: JSON.stringify({ message: maskPII(text).text, history: history.map((m) => ({ ...m, content: maskPII(m.content).text.slice(0, 3000) })) }),
           signal: controller.signal
         })
       } finally {
@@ -133,8 +136,8 @@ export default function useSovereignChat(initialMessages = []) {
       if (buffer.trim()) processLine(buffer)
     } catch (e) {
       // 원격 서버(Ollama)가 없거나 응답이 느리면 여기로 온다. 배포된 사이트에는 서버가 아예 없어 거의 매번 이 경로를 탄다.
-      // 같은 자료집(donghae-knowledge.json)을 브라우저 안에서 직접 검색해 답하고, 토큰이 흐르는 모양은 그대로 유지한다
-      const { text: answer, sources, links } = buildLocalAnswer(text)
+      // 같은 자료집을 브라우저 안에서 직접 검색해 답하고, 토큰이 흐르는 모양은 그대로 유지한다
+      const { text: answer, sources, links } = buildLocalAnswer(text, history)
       setLoading(false)
       const CHUNK = 3
       for (let i = 0; i < answer.length; i += CHUNK) {

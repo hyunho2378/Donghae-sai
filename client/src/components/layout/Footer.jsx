@@ -36,7 +36,7 @@ export default function Footer() {
                           font-pretendard font-normal text-[12px] text-white/70">
             <span>강원특별자치도 동해시</span>
             <span aria-hidden="true" className="w-px h-3 bg-white/20" />
-            <span>hello@donghaesai.kr</span>
+            <span>ekjjodia@naver.com</span>
             <span aria-hidden="true" className="w-px h-3 bg-white/20" />
             <Link to="/privacy" target="_blank" rel="noopener noreferrer"
               className="inline-flex items-center min-h-11
@@ -49,7 +49,7 @@ export default function Footer() {
 
         <p className="mt-4 pt-4 border-t border-white/10
                       font-pretendard font-normal text-[12px] text-white/55">
-          © 2026 동해사이. 공공 협력 사업. 캐릭터 묵호갈매 제작 로캐모아
+          © 2026 동해사이. 팀 루시드. 캐릭터 묵호갈매 제작 로캐모아
         </p>
       </div>
     </footer>

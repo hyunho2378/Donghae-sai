@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build",
+    "build": "vite build && node scripts/prerender.mjs && node scripts/check-dist.mjs",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -13,10 +13,11 @@
     "date-fns": "^4.1.0",
     "html2canvas": "^1.4.1",
     "lucide-react": "^0.460.0",
+    "minisearch": "^7.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-helmet-async": "^3.0.0",
-    "react-router-dom": "^6.28.0",
+    "react-router-dom": "^7.18.8",
     "zustand": "^5.0.1"
   },
   "devDependencies": {

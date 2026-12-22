@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { sourceLabel } from '../../lib/knowledgeLabels'
-import { ART, FOLLOW, placesIn, short } from './data'
+import { FOLLOW, placesIn, short } from './data'
 import { Copy, Check, Good, Bad, Retry, Chevron } from './icons'
 
 const bold = (t) => t.split(/(\*\*[^*]+\*\*)/).map((x, i) => (x.startsWith('**') ? <strong key={i}>{x.slice(2, -2)}</strong> : x))
@@ -21,12 +21,13 @@ function Answer({ m, q, last, busy, places, fromHere, onPlace, onVote, onRetry, 
   const [copied, setCopied] = useState(false)
   const [src, setSrc] = useState(false)
   const found = m.done ? placesIn(m.content, places) : []
-  if (!m.content && !m.done) return <div className="gx-wait" role="status"><img src={ART} alt="" /><span>생각하는 중</span></div>
+  if (!m.content && !m.done) return <div className="gx-wait" role="status"><span>동해 자료를 찾는 중</span></div>
   const copy = async () => { try { await navigator.clipboard.writeText(m.content.replace(/\*\*/g, '')); setCopied(true); setTimeout(() => setCopied(false), 1600) } catch {} }
   const more = [...found.map((p) => FOLLOW[p.id]), ...FOLLOW.any].filter((x) => x && !asked.includes(x)).slice(0, 3)
   return (
     <article className="gx-ans">
       {m.content ? <Prose text={m.content} /> : <p className="gx-halt">답변을 중지했어요.</p>}
+      {m.cut && <p className="gx-halt">답변이 중간에 끊겼어요. 다시 답변을 눌러 주세요.</p>}
       {!!found.length && (
         <ul className="gx-cards">
           {found.map((p) => <li key={p.id}><button type="button" onClick={() => onPlace(p)}><img src={p.img} alt="" /><span><b>{short(p.name)}</b><small>{p.hours[0]}</small><small>걸어서 {fromHere(p)}</small></span></button></li>)}
@@ -41,7 +42,7 @@ function Answer({ m, q, last, busy, places, fromHere, onPlace, onVote, onRetry, 
           {!!m.sources?.length && <button type="button" className="gx-src" aria-expanded={src} onClick={() => setSrc(!src)}>출처 {m.sources.length}</button>}
         </div>
       )}
-      {src && <ul className="gx-srcs">{m.sources.map((s) => <li key={s}>{m.links?.[s] ? <a href={m.links[s]}>{sourceLabel(s)}</a> : sourceLabel(s)}</li>)}</ul>}
+      {src && <><p className="gx-how">{m.kind === 'ai' ? 'AI가 아래 자료를 읽고 쓴 답변' : '아래 자료의 값을 그대로 옮긴 답변'}</p><ul className="gx-srcs">{m.sources.map((s) => <li key={s}>{/^\/(?![/\\])/.test(m.links?.[s] || '') ? <a href={m.links[s]}>{sourceLabel(s)}</a> : sourceLabel(s)}</li>)}</ul></>}
       {last && m.done && !!more.length && <ul className="gx-more">{more.map((t) => <li key={t}><button type="button" disabled={busy} onClick={() => onSend(t)}><span>{t}</span><Chevron /></button></li>)}</ul>}
     </article>
   )

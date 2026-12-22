@@ -1,0 +1,506 @@
+[
+{
+"q": "해랑전망대 몇 시까지 열어?",
+"want": [
+"sai-002"
+]
+},
+{
+"q": "스카이밸리 입장료 얼마야",
+"want": [
+"sai-001"
+]
+},
+{
+"q": "도째비골 월요일에 열어?",
+"want": [
+"sai-001"
+]
+},
+{
+"q": "묵호등대 가는 길",
+"want": [
+"sai-003"
+]
+},
+{
+"q": "등대 언제 닫아",
+"want": [
+"sai-003"
+]
+},
+{
+"q": "연필박물관 요금",
+"want": [
+"sai-009"
+]
+},
+{
+"q": "천곡동굴 몇 시부터 해",
+"want": [
+"sai-010"
+]
+},
+{
+"q": "거동탕수육 쉬는 날",
+"want": [
+"sai-030"
+]
+},
+{
+"q": "거동탕수육 브레이크타임",
+"want": [
+"sai-030"
+]
+},
+{
+"q": "카페 한결 일요일에 몇시까지",
+"want": [
+"sai-061"
+]
+},
+{
+"q": "무코야선물가게 어디 있어",
+"want": [
+"sai-066"
+]
+},
+{
+"q": "황해횟집 뭐 팔아",
+"want": [
+"sai-024"
+]
+},
+{
+"q": "혜성식당 늦게까지 해?",
+"want": [
+"sai-048"
+]
+},
+{
+"q": "논골담길 누가 만들었어",
+"want": [
+"story-people-mukho",
+"sai-004"
+]
+},
+{
+"q": "논골담길 벽화 이야기",
+"want": [
+"story-people-mukho",
+"sai-004"
+]
+},
+{
+"q": "묵호 저녁 먹을 곳",
+"want": [
+"sai-024",
+"sai-048",
+"food-mukho",
+"sai-025"
+]
+},
+{
+"q": "늦게까지 하는 횟집",
+"want": [
+"sai-048",
+"sai-046",
+"sai-039"
+]
+},
+{
+"q": "아침에 먹을 만한 데 묵호",
+"want": [
+"food-mukho",
+"sai-090",
+"sai-021",
+"sai-024",
+"sai-025"
+]
+},
+{
+"q": "물회 맛있는 집",
+"want": [
+"sai-024",
+"sai-025",
+"sai-033",
+"sai-056",
+"sai-081",
+"sai-083",
+"sai-054"
+]
+},
+{
+"q": "장칼국수 먹고 싶어",
+"want": [
+"sai-021",
+"sai-023",
+"sai-031",
+"story-food-donghae"
+]
+},
+{
+"q": "곰치국 파는 곳",
+"want": [
+"sai-020",
+"sai-024",
+"sai-082"
+]
+},
+{
+"q": "대게 먹을 데",
+"want": [
+"sai-027",
+"sai-039",
+"sai-045",
+"sai-048",
+"sai-084"
+]
+},
+{
+"q": "천곡동 고기집",
+"want": [
+"sai-036",
+"sai-037",
+"sai-095",
+"sai-094",
+"food-cheonok-hanseom"
+]
+},
+{
+"q": "추암 근처 식당",
+"want": [
+"sai-027",
+"sai-039",
+"food-chuam"
+]
+},
+{
+"q": "망상 맛집",
+"want": [
+"food-mangsang"
+]
+},
+{
+"q": "바다 보이는 카페",
+"want": [
+"sai-061",
+"sai-062",
+"sai-064",
+"sai-063"
+]
+},
+{
+"q": "일찍 여는 카페",
+"want": [
+"sai-064",
+"sai-063"
+]
+},
+{
+"q": "묵호항 근처 커피",
+"want": [
+"sai-064",
+"sai-061",
+"sai-065",
+"sai-062"
+]
+},
+{
+"q": "빵집 추천",
+"want": [
+"sai-100",
+"sai-063"
+]
+},
+{
+"q": "묵호 소품샵",
+"want": [
+"sai-066",
+"sai-072",
+"sai-069"
+]
+},
+{
+"q": "기념품 살 데",
+"want": [
+"sai-066",
+"sai-072",
+"sai-069",
+"sai-068"
+]
+},
+{
+"q": "여행책방 있어?",
+"want": [
+"sai-074",
+"sai-075",
+"sai-008"
+]
+},
+{
+"q": "묵호 숙소",
+"want": [
+"sai-141",
+"sai-143",
+"sai-144"
+]
+},
+{
+"q": "어달해변 펜션",
+"want": [
+"sai-106",
+"sai-143",
+"sai-144",
+"sai-115"
+]
+},
+{
+"q": "망상에서 캠핑",
+"want": [
+"sai-103",
+"program-03-mangsang-camp-social"
+]
+},
+{
+"q": "한옥에서 자고 싶어",
+"want": [
+"sai-109",
+"sai-112"
+]
+},
+{
+"q": "추암 캠핑장",
+"want": [
+"sai-113"
+]
+},
+{
+"q": "게스트하우스 있어?",
+"want": [
+"sai-102"
+]
+},
+{
+"q": "차 없이 묵호 1박 코스",
+"want": [
+"course-2030-walk-mukho",
+"walk-03-mukho-loop",
+"program-01-mukho-night-stay"
+]
+},
+{
+"q": "자차로 무릉 코스",
+"want": [
+"course-2030-car-muleung",
+"course-4050-car-heal"
+]
+},
+{
+"q": "부모님이랑 천천히 걷는 코스",
+"want": [
+"course-4050-walk-slow",
+"course-4050-walk-beach"
+]
+},
+{
+"q": "서핑하고 싶어",
+"want": [
+"program-02-daejin-surf-chill",
+"sai-007",
+"sai-147"
+]
+},
+{
+"q": "아이랑 갈 만한 곳",
+"want": [
+"sai-001",
+"sai-009",
+"program-06-mangsang-family-beach",
+"program-08-muleung-little-explorer",
+"program-09-cheongok-cave-detective",
+"program-10-mukho-family-story"
+]
+},
+{
+"q": "비 오는 날 갈 데",
+"want": [
+"sai-009",
+"sai-010"
+]
+},
+{
+"q": "묵호 산책길",
+"want": [
+"walk-03-mukho-loop",
+"walk-02-deokjang-eodal-village",
+"walk-01-eodal-daejin-coast"
+]
+},
+{
+"q": "어달항에서 대진까지 걷기",
+"want": [
+"walk-01-eodal-daejin-coast"
+]
+},
+{
+"q": "해파랑길 33코스 거리",
+"want": [
+"haeparang"
+]
+},
+{
+"q": "일출 보기 좋은 곳",
+"want": [
+"sai-015",
+"program-07-chuam-sunrise-family",
+"haeparang"
+]
+},
+{
+"q": "촛대바위 어디야",
+"want": [
+"sai-015"
+]
+},
+{
+"q": "출렁다리 요금",
+"want": [
+"sai-016"
+]
+},
+{
+"q": "밤에 갈 데",
+"want": [
+"night-guide",
+"sai-002"
+]
+},
+{
+"q": "야시장 언제 해",
+"want": [
+"sai-006"
+]
+},
+{
+"q": "동쪽바다중앙시장 뭐 먹어",
+"want": [
+"sai-006",
+"story-food-donghae"
+]
+},
+{
+"q": "별 보러 가고 싶어",
+"want": [
+"byeolnuri"
+]
+},
+{
+"q": "무릉별유천지 시간",
+"want": [
+"sai-019",
+"muleung"
+]
+},
+{
+"q": "1일권 얼마",
+"want": [
+"pass-1day"
+]
+},
+{
+"q": "패스 어떻게 써",
+"want": [
+"pass-how"
+]
+},
+{
+"q": "가족 패스 있어?",
+"want": [
+"pass-family"
+]
+},
+{
+"q": "고양이 많은 동네",
+"want": [
+"story-theme-cat"
+]
+},
+{
+"q": "동해 여행 준비물",
+"want": [
+"story-travel-checklist"
+]
+},
+{
+"q": "묵호에서 해볼 만한 일",
+"want": [
+"story-bucket-list",
+"mukho"
+]
+},
+{
+"q": "Mukho lighthouse opening hours",
+"want": [
+"sai-003"
+]
+},
+{
+"q": "Seafood restaurant for dinner in Mukho",
+"want": [
+"sai-024",
+"sai-048",
+"food-mukho",
+"sai-025"
+]
+},
+{
+"q": "cafe with ocean view",
+"want": [
+"sai-061",
+"sai-064",
+"sai-062",
+"sai-063"
+]
+},
+{
+"q": "삼본아파트 왜 유명해",
+"want": [
+"sai-128"
+]
+},
+{
+"q": "까막바위가 뭐야",
+"want": [
+"sai-129"
+]
+},
+{
+"q": "묵호 덕장 이야기",
+"want": [
+"sai-126",
+"walk-02-deokjang-eodal-village"
+]
+},
+{
+"q": "봉수대 있어?",
+"want": [
+"sai-133"
+]
+},
+{
+"q": "어달항 어떤 곳이야",
+"want": [
+"sai-130"
+]
+},
+{
+"q": "동해 막걸리 양조장",
+"want": [
+"sai-077",
+"sai-079",
+"sai-078",
+"sai-076"
+]
+}
+]

@@ -1,8 +1,9 @@
 import { db, schema } from '../db/index.js'
 import { eq } from 'drizzle-orm'
+import { read } from './session.js'
 
 export async function requireAuth(req, res, next) {
-  const userId = req.header('x-user-id')
+  const userId = read(req)
   if (!userId) return res.status(401).json({ error: 'unauthorized' })
   try {
     const rows = await db.select().from(schema.profiles).where(eq(schema.profiles.id, userId)).limit(1)

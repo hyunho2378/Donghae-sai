@@ -1,13 +1,10 @@
-const BASE_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
-
-function authHeaders() {
-  const userId = localStorage.getItem('x-user-id')
-  return userId ? { 'x-user-id': userId } : {}
-}
+import { API_URL as BASE_URL } from './apiUrl'
 
 async function request(path, options = {}) {
+  if (!BASE_URL) throw new Error('서버 없음')
   const res = await fetch(`${BASE_URL}${path}`, {
-    headers: { 'Content-Type': 'application/json', ...authHeaders() },
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json' },
     ...options
   })
   if (!res.ok) {

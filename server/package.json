@@ -10,17 +10,28 @@
     "db:generate": "drizzle-kit generate",
     "db:push": "drizzle-kit push",
     "db:migrate": "node scripts/migrate.js",
-    "db:seed": "node scripts/seed.js"
+    "db:seed": "node scripts/seed.js",
+    "test": "node --test sovereign/*.test.mjs",
+    "eval": "node sovereign/eval/search.mjs",
+    "eval:model": "node sovereign/eval/model.mjs",
+    "cards": "node scripts/build-cards.mjs"
   },
   "dependencies": {
     "@neondatabase/serverless": "^0.10.4",
     "cors": "^2.8.5",
     "dotenv": "^16.4.7",
-    "drizzle-orm": "^0.36.4",
-    "express": "^4.21.1"
+    "drizzle-orm": "^0.45.4",
+    "express": "^4.21.1",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "minisearch": "^7.2.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "drizzle-kit": "^0.28.1",
     "nodemon": "^3.1.7"
+  },
+  "overrides": {
+    "qs": "^6.16.1"
   }
 }

@@ -26,7 +26,7 @@ router.get('/me', requireAuth, async (req, res) => {
       transactions
     })
   } catch (e) {
-    res.status(500).json({ error: e.message })
+    console.error(JSON.stringify({ at: 'db', name: e.name })); res.status(500).json({ error: 'internal' })
   }
 })
 

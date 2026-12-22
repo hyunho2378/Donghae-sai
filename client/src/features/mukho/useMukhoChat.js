@@ -1,36 +1,16 @@
 import { useEffect, useRef, useState } from 'react'
+import { API_URL } from '../../lib/apiUrl'
+import { maskPII } from '@sai/safety.mjs'
 import { stripMarkdown } from '../../hooks/useSovereignChat'
-import { ready } from './answers'
-import { buildLocalAnswer } from '../../lib/localAnswer'
+import { buildLocalAnswer, instant } from '../../lib/localAnswer'
 
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000'
 const STORE = 'mukho-chats-v1'
 const WAIT_MS = 25000 // 모델이 처음 올라올 때까지 기다리는 시간
-const read = () => { try { return JSON.parse(localStorage.getItem(STORE)) || [] } catch { return [] } }
+const KEEP = 30 * 86400000 // 대화는 이 기기에 30일만 둔다
+const read = () => { try { return (JSON.parse(localStorage.getItem(STORE)) || []).filter((t) => +t.id > Date.now() - KEEP) } catch { return [] } }
+// 기기에 남길 때도 개인정보는 가리고, 어디에 있었는지는 남기지 않는다
+const safe = (t) => ({ ...t, title: maskPII(t.title).text, messages: t.messages.map(({ sent, ...m }) => ({ ...m, content: m.role === 'user' ? maskPII(m.content).text : m.content })) })
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
-
-// 서버가 없을 때는 같은 자료집을 브라우저에서 찾아 답한다. 목록만 남기고 자료집 말투를 풀어 쓴다
-function localAnswer(q) {
-  const r = ready(q)
-  if (r) return r
-  const a = buildLocalAnswer(q)
-  if (!a.sources.length) return a
-  const rows = a.text.split('\n').filter((l) => l.startsWith('- ')).map((l) => {
-    const [, name, body] = l.match(/^- \*\*(.+?)\*\*:\s*(.*)$/) || [null, '', l.slice(2)]
-    const label = name.replace(/^\d+\s+/, '')
-    const text = body
-      .replace(/^\S.{0,24}?[은는] [가-힣]+ 권역의 [^.]*(예요|이에요)\.\s*/, '')
-      .replace(/걷는 순서는 (.+?)\./, (_, r) => { const s = r.split(/ 에서 /); return `${s[0]}에서 출발해 ${s.slice(1).join(', ')} 순서로 걸어요.` })
-      .replace(/주소는 ([^.]+?)\./, '주소는 $1이에요.')
-      .replace(/영업시간은 ([^.]+?)\./, '운영 시간은 $1이에요.')
-      .replace(/가격은 ([^.]+?)\./, '요금은 $1이에요.')
-      .replace(/무료이에요/g, '무료예요').replace(/(\d{1,2}:\d{2})에서 (\d{1,2}:\d{2})/g, '$1~$2')
-    return { label, text }
-  }).filter((r) => r.text)
-  // 질문에 이름이 나온 장소를 맨 앞에 둔다
-  rows.sort((x, y) => q.includes(y.label) - q.includes(x.label))
-  return { ...a, text: rows.map((r) => `- **${r.label}**: ${r.text}`).join('\n') }
-}
 
 export default function useMukhoChat() {
   const [threads, setThreads] = useState(read)
@@ -39,7 +19,7 @@ export default function useMukhoChat() {
   const ctl = useRef(null)
   const messages = threads.find((t) => t.id === id)?.messages || []
 
-  useEffect(() => { if (!busy) localStorage.setItem(STORE, JSON.stringify(threads.slice(0, 30))) }, [threads, busy])
+  useEffect(() => { if (!busy) try { localStorage.setItem(STORE, JSON.stringify(threads.slice(0, 30).map(safe))) } catch { /* 저장 공간이 없으면 이번 화면에서만 쓴다 */ } }, [threads, busy])
 
   const edit = (tid, fn) => setThreads((all) => all.map((t) => (t.id === tid ? { ...t, messages: fn(t.messages) } : t)))
   const patchLast = (tid, fn) => edit(tid, (ms) => ms.map((m, i) => (i === ms.length - 1 ? { ...m, ...fn(m) } : m)))
@@ -49,11 +29,22 @@ export default function useMukhoChat() {
     ctl.current = c
     setBusy(true)
     let raw = ''
+    const history = past.filter((m) => m.content).slice(-8).map((m) => ({ role: m.role, content: m.sent || m.content }))
+    // 글자가 흐르듯 보여 준다. 움직임을 줄인 기기에서는 한꺼번에 보여 준다
+    const show = async (a) => {
+      const step = matchMedia('(prefers-reduced-motion: reduce)').matches ? a.text.length : 4
+      for (let i = step; i < a.text.length + step && !ctl.current.signal.aborted; i += step) { const n = i; patchLast(tid, () => ({ content: stripMarkdown(a.text.slice(0, n)) })); await sleep(12) }
+      patchLast(tid, () => ({ sources: a.sources, links: a.links, kind: 'data' }))
+    }
+    const now = instant(q, history, 'mukho')
+    if (now) { await show(now); patchLast(tid, () => ({ done: true })); setBusy(false); return }
+    let cut = false
     try {
+      if (!API_URL) throw new Error('no server')
       const timer = setTimeout(() => c.abort('late'), WAIT_MS)
       const res = await fetch(`${API_URL}/api/sovereign/chat`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: c.signal,
-        body: JSON.stringify({ message: q, history: past.filter((m) => m.content).slice(-8).map((m) => ({ role: m.role, content: m.sent || m.content })) })
+        body: JSON.stringify({ message: maskPII(q).text, history: history.map((m) => ({ ...m, content: maskPII(m.content).text.slice(0, 3000) })), scope: 'mukho' })
       }).finally(() => clearTimeout(timer))
       if (!res.ok || !res.body) throw new Error('no answer')
       const reader = res.body.getReader(), dec = new TextDecoder()
@@ -61,6 +52,7 @@ export default function useMukhoChat() {
       const line = (l) => {
         let d; try { d = JSON.parse(l) } catch { return }
         if (d.type === 'token' && d.token) { raw += d.token; patchLast(tid, () => ({ content: stripMarkdown(raw) })) }
+        if (d.type === 'error') cut = true
         if (d.type === 'sources') patchLast(tid, () => ({ sources: d.sources || [], links: d.links || {} }))
       }
       for (;;) {
@@ -71,14 +63,11 @@ export default function useMukhoChat() {
         if (done) break
       }
       if (!raw) throw new Error('empty')
+      patchLast(tid, () => ({ kind: 'ai', cut }))
     } catch {
+      if (raw) patchLast(tid, () => ({ cut: !c.signal.aborted }))
       const stopped = c.signal.aborted && c.signal.reason !== 'late'
-      if (!stopped && !raw) {
-        const a = localAnswer(q.replace(/^지금 .+? 근처에 있어\.\s*/, ''))
-        const s = new AbortController(); ctl.current = s
-        for (let i = 3; i < a.text.length + 3 && !s.signal.aborted; i += 3) { const n = i; patchLast(tid, () => ({ content: stripMarkdown(a.text.slice(0, n)) })); await sleep(14) }
-        patchLast(tid, () => ({ sources: a.sources, links: a.links }))
-      }
+      if (!stopped && !raw) { ctl.current = new AbortController(); await show(buildLocalAnswer(q, history, 'mukho')) }
     }
     patchLast(tid, () => ({ done: true }))
     setBusy(false)
@@ -106,6 +95,7 @@ export default function useMukhoChat() {
   return {
     threads, id, messages, busy, send, retry, stop,
     open: leave, fresh: () => leave(null),
+    clear: () => { leave(null); setThreads([]) },
     remove: (tid) => { if (tid === id) leave(null); setThreads((all) => all.filter((t) => t.id !== tid)) },
     vote: (i, v) => edit(id, (ms) => ms.map((m, k) => (k === i ? { ...m, vote: m.vote === v ? null : v } : m)))
   }
