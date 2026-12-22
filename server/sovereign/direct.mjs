@@ -150,6 +150,7 @@ function walks(q) {
 const pickCards = (ids) => ids.map((i) => cards.find((c) => c.id === i)).filter(Boolean)
 // 볼거리. 순위가 아니라 처음 온 사람이 걷는 순서로 둔다
 const SIGHTS = { 묵호: ['sai-004', 'sai-001', 'sai-002', 'sai-003', 'sai-129'], 추암: ['sai-015', 'sai-016', 'sai-018', 'sai-017'], 천곡: ['sai-010', 'sai-012', 'sai-011'], 한섬: ['sai-012', 'sai-010'], 망상: ['sai-013', 'sai-014', 'sai-134'], 무릉: ['sai-019'], 어달: ['sai-130', 'sai-129', 'sai-131'], 대진: ['sai-007', 'sai-132'] }
+const TRAIT = { 묵호: '논골담길과 묵호등대, 스카이밸리, 해랑전망대가 가까이 모여 있어서 걸어서 여러 곳을 이을 수 있어요.', 추암: '촛대바위에서 일출을 보는 바닷가예요. 해변과 출렁다리, 조각공원이 붙어 있어요.', 천곡: '도심 안에 천연 동굴이 있고 한섬해변이 가까워요.', 망상: '바닷가와 모래언덕이 있어요.', 무릉: '계곡과 호수가 있는 산 쪽이에요.', 대진: '물이 얕아서 서핑을 많이 해요.', 어달: '빨간 등대와 하얀 등대가 서 있는 조용한 항구예요.' }
 const PHOTO = { 'sai-004': '골목 벽화와 바다를 함께 담을 수 있어요', 'sai-125': '나무 데크와 흔들의자에서 묵호를 내려다볼 수 있어요', 'sai-128': '영화 봄날은 간다를 찍은 곳이고 앞에 포토존이 있어요', 'sai-124': '테트라포드와 붉은 등대, 수평선을 담을 수 있어요' }
 const KIDS = { 'sai-001': '스카이사이클과 자이언트슬라이드를 탈 수 있어요', 'sai-009': '세계 여러 나라의 연필을 볼 수 있어요', 'sai-010': '도심 안에 있는 천연 동굴을 걸어요', 'sai-005': '항구와 활어판매센터를 구경할 수 있어요' }
 const spot = (c, now, say) => { const l = line(c, now); return say ? `- ${b(c)}: ${say}. ${l.slice(l.indexOf(': ') + 2 + about(c).length).trim()}`.trimEnd() : l }
@@ -198,6 +199,18 @@ export function direct({ text: q, type, hits, scope, now, lang, followUp, past =
   const weather = /날씨|기온|파도/.test(q)
   if (weather && !/(추천|갈 ?만|어디)/.test(q)) return { text: '실시간 날씨는 제가 볼 수 없어요. 떠나기 전에 기상청 날씨누리에서 동해시 예보를 확인해 주세요.\n\n비가 오면 **연필뮤지엄**이나 **천곡황금박쥐동굴**처럼 실내인 곳이 좋고, 맑으면 **논골담길**에서 **묵호등대**까지 걸어 보세요.', ids: ['sai-009', 'sai-010', 'sai-004', 'sai-003'] }
   let ids = nameHits(q)
+  // 앞에서 소개한 곳 중 1곳 고르기. 오늘 쉬는 곳은 고르지 않는다
+  if (followUp && /(하나|한 ?곳|한 ?군데|1 ?곳|1 ?개)만? ?(만|골라|추천|뽑|찍)/.test(q) && !/각각|씩/.test(q)) {
+    const last = past.filter((m) => m.role === 'assistant').at(-1)?.content || ''
+    const l = cards.filter((c) => !c.text && last.includes(c.name)).sort((x, y) => last.indexOf(x.name) - last.indexOf(y.name))
+    const st = (c) => openState(c.hours, now), ok = l.filter((c) => !/쉬는|끝남/.test(st(c)))
+    const c = ok.find((k) => /영업 중|늘 열려/.test(st(k))) || ok[0]
+    if (c) { const no = l.filter((k) => st(k) === '오늘 쉬는 날'); return { text: `${b(c)}${/영업 중|늘 열려/.test(st(c)) ? '을 추천해요. 지금 갈 수 있어요.'.replace(/^을/, josa(c.name, '을', '를').slice(-1)) : `${josa(c.name, '을', '를').slice(-1)} 추천해요.`} ${line(c, now).replace(/^- \*\*.*?\*\*: /, '')}${no.length ? `\n\n${eun(no.map((k) => k.name).join(', '))} 오늘 쉬는 날이라 뺐어요.` : ''}`, ids: [c.id] } }
+    if (l.length) return { text: `${eun(l.map((k) => k.name).join(', '))} 오늘은 모두 문을 닫았어요. 다른 곳을 찾아 드릴까요?`, ids: l.map((k) => k.id) }
+  }
+  // 두 동네 비교. 어느 쪽이 낫다고 하지 않고 고르는 기준을 준다
+  const two = /중에|어디가|vs|비교|차이/.test(q) && Object.keys(TRAIT).filter((a) => q.includes(a))
+  if (two?.length === 2) return { text: `${two.map((a) => `- **${a}**: ${TRAIT[a]}`).join('\n')}\n\n차 없이 여러 곳을 걸어 보려면 **${two.includes('묵호') ? '묵호' : two[0]}** 쪽이 편해요.`.replace(/\n\n차 없이.*$/, two.includes('묵호') ? '$&' : ''), ids: two.flatMap((a) => SIGHTS[a].slice(0, 2)) }
   // 대신 할 수 없는 일은 첫 문장에서 알리고 이용자가 할 수 있는 길을 준다
   if (/(예약|예매|결제|주문|취소|환불)\s*(을|를)?\s*(좀\s*)?(해|부탁|잡아|진행)/.test(q) && !/해야|하나|할 ?수|되나|가능|방법|어떻게/.test(q)) {
     const c = ids.map((i) => cards.find((k) => k.id === i)).find((k) => k && !k.text), tel = c && renderCard(c).match(/0\d{1,2}-\d{3,4}-\d{4}/)?.[0]

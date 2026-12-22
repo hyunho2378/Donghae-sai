@@ -28,6 +28,9 @@ export async function* answer(input, signal, ask = stream) {
   p.dropped = v.dropped
   // 남은 글이 없거나 소개 문장만 남았으면 자료의 값을 그대로 보여 준다
   if (full.replace(/[^가-힣a-z]/gi, '').length < 12) { const plain = plainAnswer(p.hits.map((h) => h.id)) || say.empty; full += plain; yield { type: 'token', token: plain } }
+  // 예약해야 들어가는 곳은 모델이 빠뜨려도 코드가 붙인다
+  const book = p.hits.filter((h) => /사전 ?예약제/.test(h.text || '') && full.includes(h.name) && !/예약|reserv|book|予約|预约/i.test(full))
+  if (book.length) { const n = book.map((h) => `**${h.name}**`).join(', '), t = `\n\n${{ en: `${n} requires a reservation in advance.`, ja: `${n}は事前予約が必要です。`, zh: `${n} 需要提前预约。` }[p.lang] || `${n}는 미리 예약해야 들어갈 수 있어요.`}`; full += t; yield { type: 'token', token: t } }
   p.answer = full
   const src = findMentionedSources(full, p.hits)
   yield { type: 'sources', sources: src.map((s) => s.id), links: Object.fromEntries(src.filter((s) => s.link).map((s) => [s.id, s.link])) }

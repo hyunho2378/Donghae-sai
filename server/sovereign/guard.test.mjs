@@ -141,3 +141,18 @@ test('예약을 대신 해 준다고 하지 않는다', () => {
 })
 
 test('음식이 무엇인지 물으면 뜻부터 답한다', () => { assert.match(ans('장칼국수가 뭐야?'), /막장/); assert.match(ans('곰치국이 뭐야?'), /해장국/) })
+
+test('1곳만 골라 달라면 오늘 쉬는 곳을 고르지 않는다', () => {
+  const h = [{ role: 'user', content: '저녁 맛집' }, { role: 'assistant', content: '- **황해횟집**: 물회\n- **거동탕수육**: 중식' }]
+  const t = prepare({ message: '그중에 하나만 골라줘', history: h }, at(12, 23, 3, 12)).text
+  assert.match(t, /^\*\*거동탕수육\*\*을 추천/); assert.match(t, /황해횟집은 오늘 쉬는 날/)
+})
+test('동네 비교는 양쪽 특징을 모두 말한다', () => { const t = ans('묵호랑 추암 중에 어디가 좋아?'); assert.match(t, /\*\*묵호\*\*/); assert.match(t, /\*\*추암\*\*/) })
+test('영어 질문에 한국어 문장이 섞이면 버린다', () => {
+  const v = createVerifier({ context: '[묵호등대] 09:00~17:00', question: '', now: at(12, 22, 2, 12), lang: 'en' })
+  assert.equal((v.push('야외 공간은 17:00에 닫아요. **묵호등대** (Mukho Lighthouse) closes at 17:00.\n') + v.finish()).trim(), '**묵호등대** (Mukho Lighthouse) closes at 17:00.')
+})
+test('예약제인 곳은 모델이 빠뜨려도 예약 안내를 붙인다', async () => {
+  let out = ''; for await (const e of answer({ message: '별 보기 좋은 곳' }, new AbortController().signal, async function* () { yield '별누리천문대에서 20시에 야간관측을 해요.\n' })) if (e.type === 'token') out += e.token
+  assert.match(out, /미리 예약해야/)
+})

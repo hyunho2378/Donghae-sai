@@ -31,7 +31,7 @@ const LEAK = (() => {
   return (s) => { const x = clean(s); if (lines.some((l) => x.includes(l))) return true; for (let i = 0; i + 18 <= x.length; i += 4) if (c.includes(x.slice(i, i + 18))) return true; return false }
 })()
 // 모델이 말투를 놓친 끝말을 해요체로 맞춘다. 사실 값은 건드리지 않는다
-const soft = (s) => s.replace(/자료에(는)? (따르면,? |없(?=습|어|는))/g, (_, a, b) => (b.startsWith('없') ? '아직 없' : '')).replace(/([가-힣])입니다(?=[.!\s]|$)/g, (_, w) => w + ((w.charCodeAt(0) - 0xac00) % 28 ? '이에요' : '예요')).replace(/(있|없)습니다/g, '$1어요').replace(/합니다(?=[.!\s]|$)/g, '해요').replace(/됩니다(?=[.!\s]|$)/g, '돼요')
+const soft = (s) => s.replace(/자료에(는)? (나와 ?있지|있지|포함되어 있지|적혀 있지) 않아요/g, '아직 잘 몰라요').replace(/([가-힣])이다(?=[.!\s]|$)/g, '$1이에요').replace(/(귀가|코스|곳이)다(?=[.!\s]|$)/g, '$1예요').replace('곳이예요', '곳이에요').replace(/자료에(는)? (따르면,? |없(?=습|어|는))/g, (_, a, b) => (b.startsWith('없') ? '아직 없' : '')).replace(/([가-힣])입니다(?=[.!\s]|$)/g, (_, w) => w + ((w.charCodeAt(0) - 0xac00) % 28 ? '이에요' : '예요')).replace(/(있|없)습니다/g, '$1어요').replace(/합니다(?=[.!\s]|$)/g, '해요').replace(/됩니다(?=[.!\s]|$)/g, '돼요')
 const EMOJI = /[\p{Extended_Pictographic}\u200d\ufe0f]/gu
 
 export function createVerifier({ context, question, now, lang = 'ko' }) {
@@ -45,11 +45,14 @@ export function createVerifier({ context, question, now, lang = 'ko' }) {
   const factsOf = new Map(here.map((c) => [c.id, new Set(factsIn(renderCard(c, now?.month ? now : undefined)).map(key))]))
   const shared = new Set([...factsIn(context.split('\n\n').filter((x) => !here.some((c) => x.startsWith(`[${c.name}]`))).join('\n')), ...asked, ...factsIn(now?.label || '')].map(key))
   let about = []
+  // 외국어 질문에 한국어 문장이 나오면 버린다. 굵게 쓴 장소 이름은 빼고 센다
+  const korean = (s) => { const t = s.replace(/\*\*.*?\*\*/g, '').replace(/\(.*?\)/g, ''); for (const n of placeNames) if (n.length > 1 && t.includes(n)) return (t.split(n).join('').match(/[가-힣]/g) || []).length > 6; return (t.match(/[가-힣]/g) || []).length > 6 }
   function check(s) {
     const said = here.filter((c) => s.includes(c.name))
     if (said.length) about = said
     else if (/^\s*(-|\d+\.)\s/.test(s)) about = []
     if (INTERNAL.test(s)) return `internal ${s.match(INTERNAL)[0]}`
+    if (lang !== 'ko' && korean(s)) return 'language'
     if (LEAK(s)) return 'leak'
     if (hasInjection(s)) return 'injection'
     if (/https?:\/\/|www\.|\]\(|\b[\w-]+\.(com|net|org|kr|io|me|app|example)\b/i.test(s)) return 'url'

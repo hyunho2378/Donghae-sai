@@ -7,7 +7,7 @@ const raw = JSON.parse(readFileSync(new URL('../data/donghae-knowledge.json', im
 const TITLE = { food: '식당 모음', course: '여행 코스', program: '여행 프로그램', walk: '걷는 길', story: '동해 이야기', pass: '동해사이 패스', night: '밤에 여는 곳' }
 const PRIVATE_IDS = new Set(['positioning'])
 const PLAN = /^program-/ // 아직 운영하지 않는 여행 프로그램 기획안
-const PRIVATE = /확인 안 됨|미기재|제휴|연계 후보|후보군|추천 대상|숙박 전환|체류시간|체류를|병목|포지셔닝|본전|수요를|수요층|타깃|타겟|데이터 참여|세션 ID|\.md|비즈니스|매출|추진 중|설문 결과/
+const PRIVATE = /확인 안 됨|미기재|제휴|연계 후보|후보군|추천 대상|숙박 전환|체류시간|체류를|병목|포지셔닝|본전|수요를|수요층|타깃|타겟|데이터 참여|세션 ID|\.md|비즈니스|매출|추진 중|설문 결과|거점 기능|지역성을 보여/
 const sentences = (t) => t.replace(/\n+/g, ' ').split(/(?<=다\.|\D\.)\s+/).map((s) => s.trim()).filter(Boolean)
 const pick = (t, re) => { const m = t.match(re); return m && !/확인 안 됨|미기재/.test(m[1]) ? m[1].trim() : '' }
 
