@@ -1,3 +1,4 @@
+import { useEffect } from 'react'
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import { useAuthStore } from './store/useAuthStore'
@@ -47,14 +48,39 @@ function RequireOperator({ children }) {
   return children
 }
 
+// 옛 사이트는 /old 아래에 화면과 하위 주소를 그대로 보존한다. 첫 주소부터는 묵호 화면을 쓴다.
+const OLD_BASE = '/old'
+const isOld = /^\/old(\/|$)/.test(window.location.pathname)
+// 예전에 공유한 링크처럼 새 화면에 없는 주소는 /old 의 같은 주소로 보낸다.
+function ToOld() {
+  useEffect(() => { const { pathname, search, hash } = window.location; window.location.replace(`${OLD_BASE}${pathname}${search}${hash}`) }, [])
+  return null
+}
+function ToHome() {
+  const { search, hash } = useLocation()
+  return <Navigate to={`/${search}${hash}`} replace />
+}
+
 export default function App() {
+  if (!isOld) {
+    return (
+      <HelmetProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<MukhoTrialPage />} />
+            <Route path="/mukho" element={<ToHome />} />
+            <Route path="*" element={<ToOld />} />
+          </Routes>
+        </BrowserRouter>
+      </HelmetProvider>
+    )
+  }
   return (
     <HelmetProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={OLD_BASE}>
         <ScrollToTop />
         <DemoDirector />
         <Routes>
-          <Route path="/mukho" element={<MukhoTrialPage />} />
           <Route element={<Layout />}>
             <Route path="/" element={<HomePage />} />
             <Route path="/about" element={<AboutPage />} />

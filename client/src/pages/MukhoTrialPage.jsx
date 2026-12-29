@@ -62,7 +62,7 @@ export default function MukhoTrialPage() {
   }
   const shareTrip = async () => {
     const text = `묵호 도장 여행. ${places.filter((p) => s.got[p.id]).map((p) => p.name).join(' ')}`
-    try { if (navigator.share) await navigator.share({ title: '묵호 도장 여행', text, url: location.origin + '/mukho' }); else { await navigator.clipboard.writeText(text + ' ' + location.origin + '/mukho'); setShared(true); setToast('기록을 복사했어요') } } catch {}
+    try { if (navigator.share) await navigator.share({ title: '묵호 도장 여행', text, url: location.origin }); else { await navigator.clipboard.writeText(text + ' ' + location.origin); setShared(true); setToast('기록을 복사했어요') } } catch {}
   }
   const ask = (text) => { if (tab !== 'ask') go('ask'); chat.send(text, near ? `지금 ${near} 근처에 있어.` : '') }
   const locate = () => {

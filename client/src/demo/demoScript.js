@@ -17,7 +17,7 @@ export async function runDemo({ kit, navigate, cap, auth, count }) {
       console.warn('[demo] 건너뜀:', name, e)
     }
   }
-  const atPath = (p) => waitFor(() => window.location.pathname.startsWith(p), 8000)
+  const atPath = (p) => waitFor(() => window.location.pathname.startsWith('/old' + p), 8000)
   const goNav = async (label, path) => {
     const link = byExact('header nav a', label)
     if (link) await click(link)
@@ -37,7 +37,7 @@ export async function runDemo({ kit, navigate, cap, auth, count }) {
   localStorage.removeItem('goun_user')
   localStorage.removeItem('goun_bookmarks')
   auth.getState().logout()
-  if (window.location.pathname !== '/') navigate('/')
+  if (!/^\/old\/?$/.test(window.location.pathname)) navigate('/')
   await sleep(800)
 
   // ===== 0-1. 녹화 시작 신호. 챗봇을 한 번 열고 5초 세고 닫는다. 이 뒤부터 본 시연이다 =====
@@ -65,7 +65,7 @@ export async function runDemo({ kit, navigate, cap, auth, count }) {
     await click($('button[aria-label="전송"]'))
     await waitAnswer(before)
     cap('AI CHATBOT', '답변마다 근거 장소를 함께 제시')
-    const cards = $$('main a[href^="/stays/"], main a[href^="/packages/"]').filter((a) => kit.isVisible(a)).slice(0, 2)
+    const cards = $$('main a[href^="/old/stays/"], main a[href^="/old/packages/"]').filter((a) => kit.isVisible(a)).slice(0, 2)
     for (const c of cards) { await hover(c); await sleep(1100) }
     await sleep(1200)
   })
@@ -74,14 +74,14 @@ export async function runDemo({ kit, navigate, cap, auth, count }) {
   await step('02 로컬 자원', async () => {
     await goNav('로컬 자원', '/stays')
     cap('LOCAL', '권역별 로컬 자원')
-    await waitFor(() => $('main a[href^="/stays/"]'))
+    await waitFor(() => $('main a[href^="/old/stays/"]'))
     await sleep(1500)
     await scrollToY(window.innerHeight * 0.7, 1200)
     await sleep(1000)
     await scrollToY(0, 900)
     const chip = byExact('main button', '묵호')
     if (chip) { await click(chip); await sleep(1300) }
-    const link = $('a[href="/stays/sai-001"]') || $('main a[href^="/stays/"]')
+    const link = $('a[href="/old/stays/sai-001"]') || $('main a[href^="/old/stays/"]')
     await click(link)
     await atPath('/stays/')
     await sleep(1200)
@@ -96,7 +96,7 @@ export async function runDemo({ kit, navigate, cap, auth, count }) {
   await step('03 여행 코스', async () => {
     await goNav('여행 코스', '/packages')
     cap('COURSE', '타깃별 1박 2일 코스')
-    await waitFor(() => $('main a[href^="/packages/"]'))
+    await waitFor(() => $('main a[href^="/old/packages/"]'))
     await sleep(2600)
     const fab = $('button[aria-label="동해사이 도우미 열기"]')
     if (fab) {
@@ -120,7 +120,7 @@ export async function runDemo({ kit, navigate, cap, auth, count }) {
       cap('COURSE', '숙박, 식사, 체험을 묶은 프로그램')
       await sleep(2400)
     }
-    const card = $('main a[href^="/packages/"]')
+    const card = $('main a[href^="/old/packages/"]')
     if (card) {
       await click(card)
       await atPath('/packages/')
@@ -134,12 +134,12 @@ export async function runDemo({ kit, navigate, cap, auth, count }) {
   await step('04 동해 스토리', async () => {
     await goNav('동해 스토리', '/story')
     cap('STORY', '권역과 사람과 음식으로 읽는 동해')
-    await waitFor(() => $('main a[href^="/story/"]'))
+    await waitFor(() => $('main a[href^="/old/story/"]'))
     await sleep(1600)
     await scrollToY(window.innerHeight * 0.6, 1100)
     await sleep(900)
     await scrollToY(0, 800)
-    const s = $('main a[href^="/story/"]')
+    const s = $('main a[href^="/old/story/"]')
     if (s) {
       await click(s)
       await atPath('/story/')
@@ -272,7 +272,7 @@ export async function runDemo({ kit, navigate, cap, auth, count }) {
 
   // ===== 10. 마무리. 다시 홈의 챗봇 =====
   await step('10 마무리', async () => {
-    const logo = $$('header a').find((a) => a.getAttribute('href') === '/')
+    const logo = $$('header a').find((a) => /^\/old\/?$/.test(a.getAttribute('href')))
     if (logo) await click(logo); else navigate('/')
     await waitFor(() => $('textarea[aria-label="동해사이 도우미에게 질문하기"]'), 6000)
     await sleep(1200)

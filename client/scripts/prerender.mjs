@@ -19,8 +19,12 @@ const list = (l) => `<ul>${l.map(([h, t, d]) => `<li><a href="${h}">${esc(t)}</a
 const org = { '@type': 'Organization', '@id': `${SITE}/#org`, name: '동해사이', url: SITE + '/', logo: `${SITE}/favicon.svg`, description: '팀 루시드가 만드는 동해 여행 안내 시제품' }
 const crumbs = (l) => ({ '@type': 'BreadcrumbList', itemListElement: l.map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + path })) })
 
+// 첫 주소는 묵호 화면, 옛 사이트 쪽은 모두 /old 아래에 둔다(App.jsx 와 같은 규칙)
+const OLD = 'stays|packages|story|journal|about|membership|privacy'
+const toOld = (t) => t.replace(new RegExp(`(href="|${SITE})/(${OLD})(?=[/"#])`, 'g'), '$1/old/$2')
 const urls = []
-function page(path, { title, desc, image, type = 'website', body, graph = [], prio = 0.6 }) {
+function page(at, { title, desc, image, type = 'website', body, graph = [], prio = 0.6 }) {
+  const path = new RegExp(`^/(${OLD})(/|$)`).test(at) ? '/old' + at : at
   const url = SITE + path, img = image ? SITE + image : `${SITE}/images/regions/mukho.jpg`
   const head = `<title>${esc(title)}</title>
   <meta data-rh="true" name="description" content="${esc(cut(desc))}" />
@@ -31,7 +35,7 @@ function page(path, { title, desc, image, type = 'website', body, graph = [], pr
   ${ld({ '@context': 'https://schema.org', '@graph': [org, ...graph] })}`
   const html = shell.replace(/\s*<meta name="description"[^>]*>/, '').replace(/<title>[\s\S]*?<\/title>/, () => head)
     .replace('<div id="root"></div>', () => `<div id="root"><main class="pre">${body}</main></div>`)
-  const dir = join(dist, path); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'index.html'), html)
+  const dir = join(dist, path); mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, 'index.html'), toOld(html))
   urls.push([url, prio])
 }
 
@@ -48,16 +52,16 @@ function hoursLd(c) {
 }
 const TYPE = { eat: 'Restaurant', stay: 'LodgingBusiness', see: 'TouristAttraction', play: 'TouristAttraction', shop: 'Store' }
 
-page('/', { title: '동해사이: 하루와 하루 사이, 동해', prio: 1, desc: '묵호와 추암, 천곡, 망상, 무릉의 장소를 이어 하루 더 머무는 동해 여행을 안내해요. 여는 시간과 요금, 코스를 바로 알려 드려요.',
-  graph: [{ '@type': 'WebSite', '@id': `${SITE}/#site`, url: SITE + '/', name: '동해사이', inLanguage: 'ko', publisher: { '@id': `${SITE}/#org` } }],
-  body: `<h1>동해사이</h1>${p('동해시의 묵호와 추암, 천곡, 망상, 무릉을 이어 하루 더 머무는 여행을 안내해요.')}<h2>권역별 이야기</h2>${list(stories.map((s) => ['/story/' + s.slug, s.title, s.subtitle]))}<h2>여행 코스</h2>${list(packs.filter((x) => x.category === 'course').map((x) => ['/packages/' + x.id, x.name, x.tagline]))}<h2>묵호 도장 여행</h2>${list([['/mukho', '묵호 안내 대화'], ['/stays', '장소 모두 보기']])}` })
+page('/old', { title: '동해사이: 하루와 하루 사이, 동해', prio: 0.5, desc: '묵호와 추암, 천곡, 망상, 무릉의 장소를 이어 하루 더 머무는 동해 여행을 안내해요. 여는 시간과 요금, 코스를 바로 알려 드려요.',
+  graph: [],
+  body: `<h1>동해사이</h1>${p('동해시의 묵호와 추암, 천곡, 망상, 무릉을 이어 하루 더 머무는 여행을 안내해요.')}<h2>권역별 이야기</h2>${list(stories.map((s) => ['/story/' + s.slug, s.title, s.subtitle]))}<h2>여행 코스</h2>${list(packs.filter((x) => x.category === 'course').map((x) => ['/packages/' + x.id, x.name, x.tagline]))}<h2>묵호 도장 여행</h2>${list([['/', '묵호 안내 대화'], ['/stays', '장소 모두 보기']])}` })
 
 // 자주 묻는 내용. 답은 챗봇이 쓰는 값과 같은 카드에서 가져온다
 const Q = ['sai-001', 'sai-002', 'sai-003', 'sai-009', 'sai-010', 'sai-014']
 const jo = (w) => (((w.charCodeAt(w.length - 1) - 0xac00) % 28) > 0 ? '은' : '는')
 const faq = Q.map((i) => byId.get(i)).map((c) => [`${c.name}${jo(c.name)} 몇 시에 열고 요금은 얼마인가요?`, `여는 시간은 ${c.hours.replace(/, 무료주차|, 무료|, 문의 [\d-]+/g, '')}입니다.${c.price ? ` 요금은 ${c.price}입니다.` : ''} 주소는 ${c.address}입니다.`])
-page('/mukho', { title: '묵호 도장 여행 | 동해사이', prio: 0.9, desc: '묵호에서 갈 곳과 먹을 곳, 여는 시간과 요금을 대화로 알려 드려요. 도장 10곳을 이어 걷는 묵호 여행이에요.',
-  graph: [{ '@type': 'WebPage', '@id': `${SITE}/mukho#page`, url: `${SITE}/mukho`, name: '묵호 도장 여행', inLanguage: 'ko', isPartOf: { '@id': `${SITE}/#site` }, about: Q.slice(0, 4).map((i) => ({ '@id': `${SITE}/stays/${i}#place` })) }],
+page('/', { title: '묵호 도장 여행 | 동해사이', prio: 1, desc: '묵호에서 갈 곳과 먹을 곳, 여는 시간과 요금을 대화로 알려 드려요. 도장 10곳을 이어 걷는 묵호 여행이에요.',
+  graph: [{ '@type': 'WebSite', '@id': `${SITE}/#site`, url: SITE + '/', name: '동해사이', inLanguage: 'ko', publisher: { '@id': `${SITE}/#org` } }, { '@type': 'WebPage', '@id': `${SITE}/#page`, url: `${SITE}/`, name: '묵호 도장 여행', inLanguage: 'ko', isPartOf: { '@id': `${SITE}/#site` }, about: Q.slice(0, 4).map((i) => ({ '@id': `${SITE}/stays/${i}#place` })) }],
   body: `<h1>묵호 도장 여행</h1>${p('묵호에서 갈 곳과 먹을 곳, 여는 시간과 요금을 알려 드려요.')}${faq.map(([q, a]) => `<h2>${esc(q)}</h2>${p(a)}`).join('')}${list(stays.filter((s) => s.region === '묵호').map((s) => ['/stays/' + s.id, s.name, s.tagline]))}` })
 
 page('/stays', { title: '로컬 자원 | 동해사이', desc: '추암과 무릉, 천곡, 묵호, 망상의 먹거리와 숙소, 체험, 볼거리를 살펴보세요.', graph: [crumbs([['동해사이', '/'], ['로컬 자원', '/stays']])], prio: 0.8, body: `<h1>로컬 자원</h1>${list(stays.map((s) => ['/stays/' + s.id, s.name, `${s.region || ''} ${s.tagline || ''}`.trim()]))}` })
@@ -82,5 +86,5 @@ page('/membership', { title: '동해사이 패스 | 동해사이', desc: '스탬
 page('/privacy', { title: '개인정보처리방침 | 동해사이', prio: 0.3, desc: '동해사이가 받는 정보와 받지 않는 정보, 지우는 방법을 알려 드려요.', body: '<h1>개인정보처리방침</h1>', graph: [] })
 const day = new Date().toISOString().slice(0, 10)
 writeFileSync(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(([u, n]) => `<url><loc>${u}</loc><lastmod>${day}</lastmod><priority>${n}</priority></url>`).join('\n')}\n</urlset>\n`)
-writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /checkout\nDisallow: /admin\nDisallow: /auth\nDisallow: /bookmarks\nDisallow: /mypage\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`)
+writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /old/checkout\nDisallow: /old/admin\nDisallow: /old/auth\nDisallow: /old/bookmarks\nDisallow: /old/mypage\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`)
 console.log(`정적 페이지 ${urls.length}쪽`)
