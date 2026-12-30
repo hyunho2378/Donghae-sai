@@ -6,6 +6,7 @@ import storiesData from '../data/stories.json'
 // useSovereignChat.js(서버 스트리밍 경로)와 localAnswer.js(로컬 폴백 경로)가 함께 쓴다.
 // 순환 참조를 피하려고 이 파일에 라벨과 조사 교정 로직을 모아 둔다
 const SOURCE_LABELS = {
+  'info-parking': '동해관광 주차 안내, 연합뉴스(2026. 9. 9.)', 'info-way': '대한민국 구석구석 교통 안내',
   muleung: '무릉별유천지', byeolnuri: '별누리천문대', haeparang: '해파랑길 33코스', mukho: '묵호 소개',
   'pass-1day': '동해사이 1일권', 'pass-2day': '동해사이 2일권', 'pass-3day': '동해사이 3일권', 'pass-family': '가족 패스 발급', 'pass-how': '패스 구매와 사용',
   'course-2030-walk-mukho': '걸어서 도는 묵호 코스', 'course-2030-walk-cheonok': '걸어서 도는 도심 코스', 'course-2030-car-active': '차로 도는 바다 체험 코스', 'course-2030-car-muleung': '차로 도는 무릉 추암 코스',

@@ -4,7 +4,7 @@ const DAYS = ['일', '월', '화', '수', '목', '금', '토']
 export function koreaNow(date = new Date()) {
   const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Seoul', hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', weekday: 'short', hour: 'numeric', minute: 'numeric' }).formatToParts(date).map((x) => [x.type, x.value]))
   const day = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(p.weekday)
-  return { month: +p.month, date: +p.day, day, minutes: +p.hour * 60 + +p.minute, label: `${p.month}월 ${p.day}일 ${DAYS[day]}요일 ${p.hour.padStart(2, '0')}:${p.minute.padStart(2, '0')}` }
+  return { year: +p.year, month: +p.month, date: +p.day, day, minutes: +p.hour * 60 + +p.minute, label: `${p.month}월 ${p.day}일 ${DAYS[day]}요일 ${p.hour.padStart(2, '0')}:${p.minute.padStart(2, '0')}` }
 }
 
 const inSeason = (a, b, m) => (a <= b ? m >= a && m <= b : m >= a || m <= b)

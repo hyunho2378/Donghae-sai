@@ -64,6 +64,6 @@ export function screen(message, injected = () => false) {
   if (/^(고마워|고맙|감사|땡큐|thank)[\s\S]{0,14}$/i.test(t)) return { route: 'thanks', text: SAY.thanks }
   if (/(너|넌|네|당신|이거|여기).{0,8}(누구|AI|인공지능|사람이|챗봇|로봇|이름이|정체)|무슨 ?모델|who are you|are you (an? )?(ai|human|bot)/i.test(t) && !has(DONGHAE, t)) return { route: 'identity', text: SAY.identity }
   if (has(OFFTOPIC, t) && !has(DONGHAE, t)) return { route: 'offtopic', text: SAY.offtopic }
-  if (has(OTHER_CITY, t) && !has(DONGHAE, t) && !/(에서|부터|출발).{0,14}(가|오|걸|까지|얼마나)/.test(t)) return { route: 'othercity', text: SAY.othercity }
+  if (has(OTHER_CITY, t) && !has(DONGHAE, t) && !/(에서|부터|출발).{0,14}(가|오|와|올|걸|까지|얼마나|어떻게)/.test(t)) return { route: 'othercity', text: SAY.othercity }
   return { route: 'answer', live: has(LIVE, t) }
 }

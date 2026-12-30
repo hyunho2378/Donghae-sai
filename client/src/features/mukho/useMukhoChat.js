@@ -34,7 +34,7 @@ export default function useMukhoChat() {
     const show = async (a) => {
       const step = matchMedia('(prefers-reduced-motion: reduce)').matches ? a.text.length : 4
       for (let i = step; i < a.text.length + step && !ctl.current.signal.aborted; i += step) { const n = i; patchLast(tid, () => ({ content: stripMarkdown(a.text.slice(0, n)) })); await sleep(12) }
-      patchLast(tid, () => ({ sources: a.sources, links: a.links, kind: 'data' }))
+      patchLast(tid, () => ({ sources: a.sources, links: a.links, kind: 'data', route: a.route }))
     }
     const now = instant(q, history, 'mukho')
     if (now) { await show(now); patchLast(tid, () => ({ done: true })); setBusy(false); return }
@@ -73,12 +73,13 @@ export default function useMukhoChat() {
     setBusy(false)
   }
 
-  function send(text, prefix = '') {
+  // sent 는 화면에 보이는 말과 엔진에 묻는 말이 다를 때 쓴다
+  function send(text, prefix = '', ask = '') {
     const q = text.trim()
     if (!q || busy) return
-    const sent = prefix ? `${prefix} ${q}` : q
+    const sent = ask || (prefix ? `${prefix} ${q}` : q)
     const tid = id || String(Date.now())
-    const past = messages
+    const past = ask ? [] : messages // 번호로 고른 질문은 앞 대화와 섞지 않는다
     const add = [{ role: 'user', content: q, sent }, { role: 'assistant', content: '' }]
     if (id) edit(tid, (ms) => [...ms, ...add])
     else { setThreads((all) => [{ id: tid, title: q, messages: add }, ...all]); setId(tid) }

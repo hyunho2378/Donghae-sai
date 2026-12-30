@@ -193,12 +193,35 @@ function course(q, scope, now) {
 
 // 동해 음식이 무엇인지 묻는 말. 내용은 자료 '동해 음식 이야기' 그대로다
 const FOODS = [[/장칼국수|막장/, '장칼국수', '된장과 고추장, 간장을 섞어 숙성시킨 막장에 손으로 뽑은 칼국수 면을 넣어 끓인 동해 대표 음식이에요. 동쪽바다중앙시장에 칼국수 거리가 있어요.', '칼국수'], [/곰치/, '곰치국', '곰치를 넣고 끓인 겨울 해장국이에요. 살이 부드럽고 맛이 담백해요.', '곰치국']]
+// 주차와 오는 길. 출처: 동해관광 도째비골 스카이밸리와 해랑전망대 안내, 연합뉴스(2026. 9. 9.), 대한민국 구석구석
+function parking(now) {
+  const free = now.year <= 2026
+  return { text: `묵호에서는 **묵호수변공원 주차빌딩**에 세우면 묵호항과 스카이밸리, 논골담길을 걸어서 다닐 수 있어요. ${free ? '승용차 293대가 들어가고 2026년 말까지 무료예요.' : '승용차 293대가 들어가요. 2027년에 유료로 바뀔 예정이라 요금은 현장에서 확인해 주세요.'}\n\n- **수변공원주차장**: 묵호진동 13-64\n- **일출로 노면주차장**: 묵호진동 13-2 일대\n- **묵호등대 주차장**: 묵호진동 2-244. 언덕 위라 논골담길과 등대로 바로 갈 수 있어요.\n\n주말과 성수기에는 자리가 부족할 수 있어요.`, ids: ['info-parking'] }
+}
+const way = (q) => ({ text: `${/서울|청량리/.test(q) ? '서울에서는 KTX가 편해요.' : '묵호역에 KTX가 서요.'}\n\n- **서울역에서 묵호역**: KTX로 2시간 30분쯤\n- **청량리역에서 묵호역**: KTX로 2시간 10분쯤\n- **서울고속버스터미널에서 동해**: 고속버스로 3시간쯤\n\n${/강릉|삼척|속초|양양/.test(q) ? '강릉처럼 가까운 도시에서 오는 시간표는 제 자료에 없어요. ' : ''}열차 시간은 코레일 **1544-7788**, 버스 시간은 동해시종합버스터미널 **033-532-3800**에서 확인해 주세요.`, ids: ['info-way'] })
+const MUKHO = /묵호|논골|도째비|스카이|해랑|등대|수변|어달|중앙시장/
 // 바로 답할 수 있으면 { text, ids }, 아니면 null 을 준다
 export function direct({ text: q, type, hits, scope, now, lang, followUp, past = [] }) {
   if (lang !== 'ko') return null
   const weather = /날씨|기온|파도/.test(q)
   if (weather && !/(추천|갈 ?만|어디)/.test(q)) return { text: '실시간 날씨는 제가 볼 수 없어요. 떠나기 전에 기상청 날씨누리에서 동해시 예보를 확인해 주세요.\n\n비가 오면 **연필뮤지엄**이나 **천곡황금박쥐동굴**처럼 실내인 곳이 좋고, 맑으면 **논골담길**에서 **묵호등대**까지 걸어 보세요.', ids: ['sai-009', 'sai-010', 'sai-004', 'sai-003'] }
   let ids = nameHits(q)
+  if (/주차|차 ?(댈|세울|대는|세우)/.test(q) && !/주차 ?(자리|공간)?.{0,4}(지금|남)|식당|맛집|카페|숙소|펜션|호텔/.test(q)) {
+    const c = ids.map((i) => cards.find((k) => k.id === i)).filter((k) => k && !k.text)
+    const own = c.find((k) => /주차장|무료주차/.test(`${k.address} ${k.hours}`))
+    if (own) return { text: /주차장/.test(own.address) ? `${b(own)} 주차장은 **${own.address.replace(/^강원(특별자치도)? 동해시 /, '')}**에 있어요.` : `${b(own)}에는 무료로 주차할 수 있어요. 주소는 ${ida(own.address.replace(/^강원(특별자치도)? /, ''))}.`, ids: [own.id] }
+    if (scope === 'mukho' ? !AREAS.some((a) => a !== '묵호' && q.includes(a)) && c.every((k) => k.area === '묵호' || MUKHO.test(k.name)) : c.length ? c.every((k) => k.area === '묵호' || MUKHO.test(k.name)) : /묵호/.test(q)) return parking(now)
+  }
+  if (/화장실/.test(q) && !ids.length) return { text: '화장실 위치는 제 자료에 없어요. 묵호항과 해랑전망대 쪽에서는 묵호관광안내소 **033-534-8012**에 물어보세요.', ids: ['info-way'] }
+  if (/(에서|부터|출발).{0,10}(어떻게|몇 ?시간|얼마나|오|와|가|걸)|오는 ?(길|법|방법)|KTX|기차|열차|고속버스|차 ?없이 ?(오|가)/i.test(q) && /서울|청량리|강릉|삼척|속초|양양|부산|대구|원주|KTX|기차|열차|고속버스|오는 ?(길|법|방법)|묵호까지|동해까지/i.test(q) && !/코스|일정|맛집|먹/.test(q)) return way(q)
+  if (/^(아 ?)?(배고|출출|뭐 ?먹|먹을 ?(거|것|데|곳))/.test(q.trim())) return list('food', q, scope, now)
+  const eat = !ids.length && !followUp && q.match(/^([가-힣]{2,6}?)(은|는|을|를|도)? ?(어디서|어디에서|어디 가서)? ?(먹|파는|맛집)/)
+  if (eat && type !== 'food' && !KNOWN_.test(eat[1])) {
+    KNOWN_.lastIndex = 0
+    const l = cards.filter((c) => !c.text && isFood(c) && `${c.name} ${c.about} ${c.menu}`.includes(eat[1])).slice(0, 3)
+    return { text: l.length ? `${eul(eat[1])} 파는 곳이에요.\n\n${l.map((c) => line(c, now)).join('\n')}` : `${eul(eat[1])} 메뉴로 적은 식당은 제 자료에 없어요. 수산물은 **묵호항** 활어판매센터에서 살 수 있어요.\n\n${list('food', '식당', scope, now).text}`, ids: l.length ? l.map((c) => c.id) : ['sai-005'] }
+  }
+  KNOWN_.lastIndex = 0
   // 앞에서 소개한 곳 중 1곳 고르기. 오늘 쉬는 곳은 고르지 않는다
   if (followUp && /(하나|한 ?곳|한 ?군데|1 ?곳|1 ?개)만? ?(만|골라|추천|뽑|찍)/.test(q) && !/각각|씩/.test(q)) {
     const last = past.filter((m) => m.role === 'assistant').at(-1)?.content || ''
@@ -242,6 +265,7 @@ export function direct({ text: q, type, hits, scope, now, lang, followUp, past =
       const step = (!from || from.name === '묵호역') && seq && seq.indexOf(named[0].name) > 0 ? ` 묵호역에서 걸어오면 ${seq.slice(1, seq.indexOf(named[0].name)).join(', ') || '바로 다음'}${seq.indexOf(named[0].name) > 1 ? josa(seq[seq.indexOf(named[0].name) - 1], '을', '를').slice(-1) + ' 지나서 나와요.' : '이에요.'}` : ''
       return { text: named.map((c) => wants.map((f) => f(c, now)).join(' ')).join('\n\n') + step, ids: named.map((c) => c.id) }
     }
+    if (/어때|어떤 ?곳|알려|소개|뭐가 ?있|^[가-힣 ]{2,14}$/.test(q) && named.length === 1 && !/코스|추천|맛집|카페|숙소|근처|왜|유래|역사|이야기|들려/.test(q)) return { text: `${b(named[0])}: ${line(named[0], now).replace(/^- \*\*.*?\*\*: /, '')}`, ids: [named[0].id] }
     return null
   }
   const dish = /뭐야|뭐예요|뭔가요|뭐지|무엇|무슨 ?(음식|맛)|어떤 ?(음식|맛)/.test(q) && FOODS.find(([re]) => re.test(q))

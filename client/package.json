@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "([ -d ../server/node_modules/minisearch ] || npm ci --prefix ../server --omit=dev --ignore-scripts) && vite build && node scripts/prerender.mjs && node scripts/check-dist.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "check:design": "node scripts/check-design.mjs src/styles/mukho-*.css"
   },
   "dependencies": {
     "clsx": "^2.1.1",

@@ -1,0 +1,24 @@
+/* 로캐모아 공통 디자인 시스템. 로캐모아 사이트, 어여우라지, 동해사이가 같은 파일을 쓴다. 규칙은 DESIGN.md */
+:root {
+  /* 글자: 크기, 행간, 자간을 1벌로 쓴다. 행간은 4의 배수 */
+  --ds-cap: 13px; --ds-cap-l: 20px; --ds-cap-t: 0em;
+  --ds-sub: 15px; --ds-sub-l: 24px; --ds-sub-t: -.004em;
+  --ds-body: 16px; --ds-body-l: 28px; --ds-body-t: -.006em;
+  --ds-head: 17px; --ds-head-l: 24px; --ds-head-t: -.01em;
+  --ds-t3: 20px; --ds-t3-l: 28px; --ds-t3-t: -.014em;
+  --ds-t2: 24px; --ds-t2-l: 32px; --ds-t2-t: -.018em;
+  --ds-t1: 28px; --ds-t1-l: 36px; --ds-t1-t: -.022em;
+  --ds-large: 36px; --ds-large-l: 44px; --ds-large-t: -.026em;
+  /* 간격 */
+  --ds-1: 4px; --ds-2: 8px; --ds-3: 12px; --ds-4: 16px; --ds-5: 20px; --ds-6: 24px; --ds-8: 32px; --ds-10: 40px; --ds-12: 48px; --ds-16: 64px;
+  /* 모서리: 누르는 요소, 면, 큰 판 */
+  --ds-r-ctl: 12px; --ds-r-card: 16px; --ds-r-sheet: 24px;
+  /* 누르는 요소 높이 */
+  --ds-h-s: 40px; --ds-h-m: 44px; --ds-h-l: 56px;
+  /* 색: 흰 바탕과 글자. 서비스 색은 각 사이트가 정한다 */
+  --ds-bg: #FFFFFF; --ds-bg2: #F5F5F7; --ds-bg3: #EAEAED; --ds-bg4: #DCDCE2;
+  --ds-ink: #17171A; --ds-ink2: #33333A; --ds-ink3: #55555E; --ds-on: #FFFFFF;
+  --ds-focus: #1D5FD1; --ds-red: #C62828; --ds-scrim: rgba(0, 0, 0, .4); --ds-hair: rgba(0, 0, 0, .1);
+  --ds-shadow: 0 2px 6px rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .08);
+  --ds-fast: 150ms; --ds-move: 220ms; --ds-ease: cubic-bezier(.2, .8, .2, 1);
+}

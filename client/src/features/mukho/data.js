@@ -44,24 +44,25 @@ export const walk = (k) => `걸어서 약 ${Math.max(1, Math.round((k * 1.3) / 4
 export function load() { try { return JSON.parse(localStorage.getItem(KEY)) || { got: {}, answers: {}, sent: false } } catch { return { got: {}, answers: {}, sent: false } } }
 export const hhmm = (t) => new Date(t).toTimeString().slice(0, 5)
 
-// 첫 화면 제안. 사진은 원본 비율 그대로 쓴다
-export const STARTS = [
-  { q: '해랑전망대 몇 시까지 열어?', img: '/images/places/haerang-observatory.jpg', ratio: 910 / 512 },
-  { q: '묵호등대 가는 길 알려줘', img: '/images/places/mukho-lighthouse.jpg', ratio: 685 / 512 },
-  { q: '묵호항 근처 저녁 먹을 곳 추천해줘', img: '/images/places/mukho-port.jpg', ratio: 710 / 472 },
-  { q: '걸어서 다니는 묵호 1박 코스 짜줘', img: '/images/places/east-sea-market.jpg', ratio: 768 / 512 }
+// 묵호갈매에게 묻기: 번호로 고르면 q 를 답변 엔진에 묻는다. near 는 가장 가까운 도장 장소를 화면에서 정한다
+export const PICKS = [
+  { id: 'near', label: '지금 가까운 곳' },
+  { id: 'easy', label: '계단 적은 길' },
+  { id: 'kid', label: '아이와 걷기 좋은 곳' },
+  { id: 'dinner', label: '저녁 먹을 곳' },
+  { id: 'night', label: '밤바다 보기', q: '밤에 갈 만한 곳 알려줘' },
+  { id: 'stay', label: '하룻밤 묵기', q: '묵호 숙소 추천해줘' }
 ]
-// 답변 아래 이어서 물을 만한 질문
-export const FOLLOW = {
-  light: '묵호등대 근처 소품 가게 알려줘',
-  sky: '스카이밸리 입장료 알려줘',
-  alley: '논골담길은 누가 만들었어?',
-  port: '묵호항 근처 카페 추천해줘',
-  any: ['밤에 갈 만한 곳 알려줘', '아이와 가기 좋은 곳 알려줘', '묵호 산책 코스 추천해줘', '묵호 숙소 추천해줘']
+// 도장은 없지만 답에 자주 나오는 장소. 운영 시간 출처 server/sovereign/cards.json sai-002
+const MORE = [{ id: 'haerang', name: '해랑전망대', find: '묵호진동 13-2', img: '/images/places/haerang-observatory.jpg', hours: ['10:00~21:00', '연중무휴'] }]
+// 답이 장소면 그 장소의 카드 1장. 질문에 나온 이름을 먼저 보고, 없으면 답에서 굵게 쓴 첫 이름을 쓴다
+export function placeFor(ask, text, places) {
+  const all = [...places.filter((p) => p.id !== 'stay'), ...MORE]
+  const q = ask ? (ask.sent || ask.content).replace(/\s/g, '') : ''
+  const inAsk = /근처|주변|주차|버스|기차|카페|식당|맛집|숙소/.test(q) ? null : all.find((p) => q.includes(short(p.name).replace(/\s/g, '')) && text.includes(short(p.name)))
+  const bold = [...text.matchAll(/\*\*([^*]+)\*\*/g)].map((m) => m[1])
+  return inAsk || bold.map((n) => all.find((p) => p.name === n || short(p.name) === n)).find(Boolean) || null
 }
-const NAMES = { alley: /논골담길/, light: /묵호등대/, sky: /스카이밸리/, port: /묵호항/ }
-// 답변에 나온 장소를 나온 순서대로 3곳까지
-export const placesIn = (text, places) => places.filter((p) => NAMES[p.id]?.test(text)).sort((a, b) => text.search(NAMES[a.id]) - text.search(NAMES[b.id])).slice(0, 3)
 
 export const short = (n) => n.replace('도째비골 ', '')
 export const ART = '/images/character/galmae-main.png'
@@ -76,4 +77,4 @@ export function today() {
   return f
 }
 
-export const kakao = (p) => `https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.pos[0]},${p.pos[1]}`
+export const kakao = (p) => !p.pos ? `https://map.kakao.com/link/search/${encodeURIComponent('동해 ' + p.name)}` : `https://map.kakao.com/link/to/${encodeURIComponent(p.name)},${p.pos[0]},${p.pos[1]}`

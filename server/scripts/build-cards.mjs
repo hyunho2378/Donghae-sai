@@ -54,7 +54,12 @@ function build(item) {
   return card
 }
 
-const cards = raw.map(build).filter(Boolean).map((c) => ({ ...c, hours: tidy(c.hours), price: c.price && tidy(c.price), keywords: c.keywords.filter((k) => !/2030|4050|제휴|후보/.test(k)) }))
+// 공식 자료에서 옮긴 안내. 출처: 동해관광(dh.go.kr/tour), 연합뉴스 2026. 9. 9., 대한민국 구석구석
+const INFO = [
+  { id: 'info-parking', name: '묵호 주차장', kind: 'info', area: '묵호', text: '묵호 주차장은 묵호수변공원 주차빌딩과 수변공원주차장 묵호진동 13-64, 일출로 노면주차장 묵호진동 13-2 일대, 묵호등대 주차장 묵호진동 2-244가 있다. 주차빌딩은 2026년 9월 9일 열었고 승용차 293대와 버스 12대가 들어간다. 2026년 말까지 무료이고 2027년에 유료로 바뀔 예정이다.', hours: '', link: '', keywords: ['묵호 주차장', '주차', '주차빌딩'], weight: 1 },
+  { id: 'info-way', name: '동해 오는 길', kind: 'info', area: '묵호', text: '서울역에서 묵호역까지 KTX로 약 2시간 30분, 청량리역에서 묵호역까지 약 2시간 10분 걸린다. 서울고속버스터미널에서 동해까지 고속버스로 약 3시간 걸린다. 열차 문의는 코레일 1544-7788, 버스 문의는 동해시종합버스터미널 033-532-3800, 묵호관광안내소는 033-534-8012다.', hours: '', link: '', keywords: ['오는 길', 'KTX', '고속버스'], weight: 1 }
+]
+const cards = [...raw.map(build).filter(Boolean), ...INFO].map((c) => ({ ...c, hours: tidy(c.hours), price: c.price && tidy(c.price), keywords: c.keywords.filter((k) => !/2030|4050|제휴|후보/.test(k)) }))
 const left = cards.filter((c) => PRIVATE.test(JSON.stringify({ ...c, keywords: [] })))
 if (left.length) { console.error('내부 문장이 남은 카드', left.map((c) => c.id)); process.exit(1) }
 writeFileSync(new URL('../sovereign/cards.json', import.meta.url), `[\n${cards.map((c) => JSON.stringify(c)).join(',\n')}\n]\n`)
