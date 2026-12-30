@@ -18,7 +18,7 @@ test('질문 갈래가 기대와 같다', () => {
   assert.deepEqual(bad.map(([w, q]) => [w, q, prepare({ message: q }).route]).filter(([w, , r]) => !(w === 'answer' && r === 'direct')), [])
 })
 test('계절과 요일로 오늘 상태를 계산한다', () => {
-  const sky = '하절기 3월에서 10월 10:00에서 18:00, 동절기 11월에서 2월 10:00에서 17:00, 매주 월요일 휴무'
+  const sky = '하절기 4월에서 10월 10:00에서 18:00, 동절기 11월에서 3월 10:00에서 17:00, 매주 월요일 휴무'
   assert.equal(openState(sky, at(12, 22, 2, 17, 30)), '오늘 영업 끝남')
   assert.equal(openState(sky, at(7, 21, 2, 17, 30)), '곧 닫음')
   assert.equal(openState(sky, at(12, 21, 1, 12)), '오늘 쉬는 날')

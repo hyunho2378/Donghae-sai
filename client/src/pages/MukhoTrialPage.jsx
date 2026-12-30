@@ -340,7 +340,6 @@ export default function MukhoTrialPage() {
         <div className="gx-scrim" onClick={() => setDrawer(false)}>
           <aside className="gx-drawer" onClick={(e) => e.stopPropagation()} aria-label="메뉴">
             <h2>동해사이</h2>
-            <p className="gx-sec">탭</p>
             {items.map(([id, label, Icon]) => <button key={id} type="button" aria-current={cur === id ? 'page' : undefined} onClick={() => go(id)}><Icon aria-hidden="true" />{label}</button>)}
             {!!talk.threads.length && <><p className="gx-sec">대화</p>
               <button type="button" onClick={() => { talk.fresh(); go('ask') }}><SquarePen aria-hidden="true" />새 대화</button>
