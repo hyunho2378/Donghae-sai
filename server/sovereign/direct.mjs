@@ -214,7 +214,7 @@ export function direct({ text: q, type, hits, scope, now, lang, followUp, past =
   }
   if (/화장실/.test(q) && !ids.length) return { text: '화장실 위치는 제 자료에 없어요. 묵호항과 해랑전망대 쪽에서는 묵호관광안내소 **033-534-8012**에 물어보세요.', ids: ['info-way'] }
   if (/(에서|부터|출발).{0,10}(어떻게|몇 ?시간|얼마나|오|와|가|걸)|오는 ?(길|법|방법)|KTX|기차|열차|고속버스|차 ?없이 ?(오|가)/i.test(q) && /서울|청량리|강릉|삼척|속초|양양|부산|대구|원주|KTX|기차|열차|고속버스|오는 ?(길|법|방법)|묵호까지|동해까지/i.test(q) && !/코스|일정|맛집|먹/.test(q)) return way(q)
-  if (/^(아 ?)?(배고|출출|뭐 ?먹|먹을 ?(거|것|데|곳))/.test(q.trim())) return list('food', q, scope, now)
+  if (/^(아 ?)?((오늘|이따|지금|내일) ?)?((아침|점심|저녁|야식) ?(은|으로|에)? ?)?(배고|출출|뭐 ?먹|먹을 ?(거|것|데|곳|만한 ?곳)|어디서 ?먹)/.test(q.trim())) return list('food', !/아침|점심|저녁|야식|내일/.test(q) && (now.minutes ?? now.min ?? 0) >= 900 ? `저녁 ${q}` : q, scope, now)
   const eat = !ids.length && !followUp && q.match(/^([가-힣]{2,6}?)(은|는|을|를|도)? ?(어디서|어디에서|어디 가서)? ?(먹|파는|맛집)/)
   if (eat && type !== 'food' && !KNOWN_.test(eat[1])) {
     KNOWN_.lastIndex = 0
